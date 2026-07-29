@@ -1,5 +1,3 @@
-# micromotion wiki
-
 Practical notes, recipes and traps. The reference documentation lives with the code at
 [fourMs.github.io/micromotion](https://fourms.github.io/micromotion/); this wiki is for
 things that change independently of a release.

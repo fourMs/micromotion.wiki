@@ -1,5 +1,3 @@
-# Traps
-
 Every item here is a mistake that was made in real analyses before the package existed.
 
 ## Units

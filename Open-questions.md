@@ -1,5 +1,3 @@
-# Open questions
-
 Unresolved decisions that affect numbers people report. Each is recorded here rather than
 settled silently.
 

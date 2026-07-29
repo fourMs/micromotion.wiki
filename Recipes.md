@@ -1,5 +1,3 @@
-# Recipes
-
 ## Quantity of motion for every marker in a file
 
 ```python
