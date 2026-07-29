@@ -16,7 +16,21 @@ The band-pass gives the tighter invariant and is the only one an accelerometer c
 The low-pass is what is in print. This is an editorial decision about published work, not a
 technical one.
 
-## 2. Overlap with MGT
+## 2. Overlap with MGT — RESOLVED 2026-07-29
+
+Decided: the modules move here and MGT depends on this package. Done in
+[fourMs/MGT-python#362](https://github.com/fourMs/MGT-python/pull/362), which is open for
+review. MGT's 53 tests are vendored under `tests/mgt/` and pass unmodified, so the guarantee
+that its numbers did not change keeps holding.
+
+One piece is deliberately unresolved. `axial_rayleigh` as absorbed from MGT returns R = 0.9985
+where `circular.rayleigh_axial` returns 0.9222 for the same bimodal input. Only the latter
+matches the textbook resultant length of the doubled angles, so MGT's looks wrong — but it is
+the one under test, and changing it would change published numbers. Needs its own fix.
+
+The original analysis follows.
+
+### Background
 
 MGT's **unreleased** `main` branch already contains `band_limited_qom`, `accel_to_speed`,
 `read_qtm_tsv`, `cop_sway_metrics` and `respiration_rate`, credited in their docstrings to the
