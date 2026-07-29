@@ -23,8 +23,8 @@ instead.
 
 ## Filters
 
-**Two conventions are in circulation and differ by 15.5 per cent.** A 10 Hz low-pass keeps
-sub-0.3 Hz postural drift; the 0.3–10 Hz band-pass does not. Both are legitimate; quoting a
+**Two conventions are in circulation and differ by about 15 per cent.** A 10 Hz low-pass keeps
+the slow postural drift; the 0.2–10 Hz band-pass does not. Both are legitimate; quoting a
 number without saying which is not. An accelerometer can only use the band-pass.
 
 **A 10 Hz low-pass cannot be computed at 20 Hz** — the cutoff is Nyquist there and no
@@ -92,3 +92,17 @@ timing, which is usually the question. `coincidence_test` keeps it.
 **Do not shuffle samples to build a group null.** That destroys each person's own rhythm along
 with the alignment, so it tests a hypothesis nobody holds. Shift each person by an independent
 bounded offset instead: individual structure survives, only alignment breaks.
+
+## Bands and statistics interact
+
+**Do not optimise a band edge on one statistic and then report another.** Sweeping the lower
+edge on medians gives an optimum at 0.2 Hz, where the between-dataset spread is 2.1 per cent
+and the mean's is 4.6. At 0.3 Hz it is the reverse. Whichever you tune on is the one to report.
+
+**A lower band edge needs a longer recording.** The filter transient scales with it: 27 seconds
+at each end at 0.3 Hz, 40 at 0.2. Below about two minutes at 0.2 Hz there is no clean interior
+at all, and `QomResult.binned` will flag every bin.
+
+**Check a lower edge against integration drift before adopting it.** That is what the edge is
+for. The mean-to-median speed ratio is a cheap proxy: it climbs when drift leaks through. It
+sits at 2.00 at 0.3 Hz and 2.07 at 0.2, which is flat enough to be safe.
