@@ -1,7 +1,15 @@
 Unresolved decisions that affect numbers people report. Each is recorded here rather than
 settled silently.
 
-## 1. Which band the project states
+## 1. Which band the project states — DECIDED 2026-07-29
+
+The 0.3-10 Hz band-pass. The invariant is about 5.0 mm/s in mean speed, or 4.42 in median, and
+the seven-dataset spread is 2.2 per cent. The deciding argument was not the tighter number but
+that the low-pass degenerates at low sampling rates: on 20 Hz data its cutoff sits on Nyquist
+and it removes 0.0000 per cent of the energy, so the origin study of the whole corpus was being
+compared unfiltered against filtered championship data. The original analysis follows.
+
+### Background
 
 Two conventions, differing by 15.5 per cent on identical optical data:
 
