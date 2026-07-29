@@ -80,3 +80,17 @@ walking 13.8. No filtering makes those comparable.
 **A body-worn accelerometer cannot separate leaning from moving.** Measured against a
 gyroscope, tilt inflates the figure by 1.56×. `mm.tilt_fraction` quantifies it when a
 gyroscope is present.
+
+## Group statistics
+
+**Do not test a group stilling statistic against 0.5.** People standing still are not a coin
+flip: movement decays after any excursion, so at a randomly chosen moment rather more than half
+of a group is already slowing down. Testing against a half finds an effect in any recording.
+Use `sliding_null`, which computes the same statistic at every moment of the same recording.
+
+**Do not average pairwise correlations to answer "did they move together".** That loses the
+timing, which is usually the question. `coincidence_test` keeps it.
+
+**Do not shuffle samples to build a group null.** That destroys each person's own rhythm along
+with the alignment, so it tests a hypothesis nobody holds. Shift each person by an independent
+bounded offset instead: individual structure survives, only alignment breaks.
