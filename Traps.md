@@ -14,6 +14,27 @@ that factor too large; the error outlived its own correction in two figure capti
 explicitly, or let the reader set it. Sanity check: the norm of the *gravity* channels should sit
 at 1.00 if they are in g, and near 9.81 if they are not.
 
+**A harmonised layer that records the unit does not save you if the consumer assumes one.** The
+same error came back in a different shape: a derived table carried `unit` correctly per row --
+`mm` for optical collections, `m/s^2` for one accelerometer collection, `g` for two others -- and
+an analysis script hardcoded `unit="g"` when reading it. Everything from the m/s^2 collection came
+out 9.80665 times too large. Read the unit from the data beside the numbers; a column that exists
+and is ignored is no better than one that was never written.
+
+**And a units error can survive indefinitely inside a rank-based analysis.** When that bug was
+found, every Spearman correlation in the affected report was *unchanged*, because a rank statistic
+is invariant to multiplication by a positive constant. Only the reported magnitudes were wrong.
+That is a comfort and a warning: correlations will not tell you your units are broken, so if a
+pipeline reports only rank statistics, nothing in it is checking your scale. Print a median in
+physical units somewhere, and compare it against what the phenomenon should be -- quiet standing
+is a few mm/s, not tens.
+
+**Silent emptiness is the failure mode to design against.** In one afternoon a glob returned zero
+files after a folder restructure, a second returned zero after a file-extension rename, and a
+table join matched 1616 of 30639 rows because two files spelled the same track as `Drums 90` and
+`DRUMS90bpm`. None raised. Each produced a plausible, smaller result. After any glob or join,
+assert the count you expect, and fail loudly when it is not there.
+
 ## Sampling rates
 
 **Do not invert the median interval.** Where timestamps are rounded to milliseconds, that
