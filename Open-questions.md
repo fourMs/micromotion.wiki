@@ -1,20 +1,27 @@
-Unresolved decisions that affect numbers people report. Each is recorded here rather than
-settled silently.
+Where a default in this package came from, what is still unsettled, and where it deliberately
+disagrees with another toolbox. Each entry affects numbers you might report, so each is written
+down rather than settled silently.
 
-## 0. Mean or median — OPEN, and it has already changed an outcome
+Read this if you are about to publish a figure computed with this package, or if you are comparing
+your numbers against someone else's.
 
-The package returns both; the corpus has not standardised. On a year of daily standstill the two
+## Mean or median — genuinely open, and it has changed an outcome
+
+The package returns both and does not force a choice, because neither is universally right. On a year of daily standstill the two
 rank the days at a correlation of 0.44, the mean running 1.59x the median typically and 6.8x at
 worst, and they disagree about whether the year shows any change at all (median rho = -0.17,
 p = 0.003; mean rho = +0.01, p = 0.83). A paper was dropped on the mean's answer and would not
 have been on the median's.
 
-The median is the more defensible default where a recording contains rare large events, and the
-band sweep above was tuned on medians, so reporting the mean afterwards would be optimising on
-one statistic and reporting another. But the mean is what most published figures used. Whichever
-the project picks, the rule is: say which, and never compare across the two silently.
+The median is the more defensible choice where a recording contains rare large events, and the
+band sweep below was tuned on medians, so reporting the mean afterwards would mean optimising a
+parameter on one statistic and reporting another. But the mean is what most of the existing
+literature uses, so a median-based figure will not be directly comparable to published values.
 
-## 1. Which band the project states — DECIDED 2026-07-29, REVISED 2026-07-30 to 0.2 Hz
+Whichever you choose: **say which, and never compare across the two silently.** They can rank the
+same recordings differently, not merely scale them.
+
+## Why the band is 0.2–10 Hz
 
 **Settled: 0.2–10 Hz.** The lower edge was swept rather than assumed. Across seven optical
 datasets and 665 recordings the between-dataset spread is 3.2 per cent at 0.15 Hz, 2.1 at 0.20,
@@ -50,7 +57,7 @@ The band-pass gives the tighter invariant and is the only one an accelerometer c
 The low-pass is what is in print. This is an editorial decision about published work, not a
 technical one.
 
-## 2. Overlap with MGT — RESOLVED 2026-07-29, the numeric gap explained 2026-07-30
+## If you also use musicalgestures (MGT): the two disagree by about 5 per cent
 
 **The two implementations differ by one thing, not two.** `band_limited_qom` band-limits the
 *position* and not the speed derived from it. Differentiation amplifies the high end, so the
@@ -118,14 +125,17 @@ resolutions:
 Option 2 fits the stated architecture. Until it is decided, **state which package produced
 any number you report.**
 
-## 3. PyPI, and what depends on it
+## Deposited datasets keep their own copies of these functions
 
-Not published. This is load-bearing rather than administrative: deposited research datasets
-have to run standalone for someone who downloads only that record, so they cannot import a
-package that is not installable. Their own copies of these functions therefore stay, verified
-numerically against this package rather than replaced by it.
+`micromotion` is on PyPI as of 0.7.0, but research datasets deposited alongside this work still
+carry their own copies of the functions they need. That is deliberate rather than an oversight: a
+deposited record has to run standalone for someone who downloads only that record, so it cannot
+depend on a package being installable years later. Those copies are verified numerically against
+this package rather than replaced by it.
 
-## 4. The mean-of-log-p coordination score is weak when coordination is sparse
+If you are depositing data, the same reasoning probably applies to you.
+
+## `coincidence_test`: prefer `frac_significant` to `score` when coordination is sparse
 
 `group.coincidence_test` returns two summaries. The published one, `score`, is the mean of
 -log10(p) across every sample. It barely separates coordinated groups from independent ones in

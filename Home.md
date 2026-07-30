@@ -1,25 +1,47 @@
-Practical notes, recipes and traps. The reference documentation lives with the code at
-[fourMs.github.io/micromotion](https://fourms.github.io/micromotion/); this wiki is for
-things that change independently of a release.
+Practical notes for people using **micromotion**: things that are useful to know but that change
+independently of a release, and things too specific or too opinionated for the reference
+documentation.
+
+The reference documentation — installation, the API, and an explanation of every method with its
+citation — lives at
+**[fourms.github.io/micromotion](https://fourms.github.io/micromotion/)**. Start there if you are
+new. Come here when something has gone wrong, or when you want to know why a default is what it is.
 
 ## Pages
 
-- **[Traps](Traps)** — mistakes this corpus has actually made, and how the package prevents them
-- **[Recipes](Recipes)** — worked examples for common questions
-- **[Open questions](Open-questions)** — unresolved decisions affecting reported numbers
+- **[Traps](Traps)** — mistakes that have been made in real analyses, and how to avoid them. Most
+  produce a plausible number rather than an error, which is what makes them worth listing.
+- **[Recipes](Recipes)** — worked examples for questions that come up repeatedly.
+- **[Design decisions](Open-questions)** — where a default came from, what is still unsettled, and
+  where this package deliberately disagrees with another.
 
 ## The one-paragraph summary
 
-Quantity of motion is the average speed of a body part, band-limited to 0.2–10 Hz, in
-millimetres per second. Compute it with `mm.qom(data, fs, kind=...)`. Read files with
-`mm.read(path)`, which dispatches on content. Compare across datasets only after
-`mm.to_rate(x, fs, mm.HARMONISED_RATE)` — 100 Hz, or `mm.COMMON_RATE` at 20 Hz if a 20 Hz
-collection has to be included, which costs up to 10 per cent per recording. And only within a
-matching body placement and a matching task instruction.
+Quantity of motion is the average speed of a body part, band-limited to 0.2–10 Hz, in millimetres
+per second. Compute it with `mm.qom(data, fs, kind=...)`. Read files with `mm.read(path)`, which
+dispatches on content rather than on the file extension. Validate before you trust:
+`mm.validate.validate_series(...)`. Compare across datasets only after
+`mm.to_rate(x, fs, mm.HARMONISED_RATE)`, and only within a matching body placement and a matching
+task instruction — those two constrain comparability far more than any filter choice does.
 
-Before trusting any of it, run `mm.validate.validate_series` over the input.
+## Two things that surprise most new users
 
-## Status
+**The task instruction dominates everything.** In one corpus, "stand as still as possible" gave
+4.4 mm/s, "stand in a relaxed posture" 4.8, "you may sway if you wish" 39–42, and a performance
+that included walking 13.8. No filtering makes those comparable, and no amount of methodological
+care rescues a comparison across them.
 
-**Version 0.7.0, on PyPI** — `pip install micromotion`. The band question that held up the first
-release is settled at 0.2–10 Hz; see [Open questions](Open-questions).
+**Placement changes what the number is about.** A head marker and a chest-worn sensor on the same
+person correlate at about 0.06. Two units on the same skull correlate at 0.93. A body-worn
+accelerometer additionally cannot separate leaning from moving without a gyroscope — measured
+against one, tilt inflated the figure by 1.56×.
+
+## Version
+
+**0.7.0**, on PyPI: `pip install micromotion`.
+
+## Contributing
+
+Issues and pull requests at [fourMs/micromotion](https://github.com/fourMs/micromotion). If you
+find a case where a default here gives a misleading answer, that is the most useful kind of issue
+to file — most of the defaults exist because someone hit exactly that.

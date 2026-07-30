@@ -1,3 +1,6 @@
+Worked examples for questions that come up repeatedly. Each is a starting point rather than a
+finished analysis — check [Traps](Traps) before trusting any of them on your own data.
+
 ## Quantity of motion for every marker in a file
 
 ```python
@@ -16,9 +19,9 @@ Drop series that are more than about 20 per cent missing rather than filling the
 ## A table comparable across datasets
 
 ```python
-y = mm.to_rate(xyz, rec.fs, mm.COMMON_RATE)
+y = mm.to_rate(xyz, rec.fs, mm.HARMONISED_RATE)
 row = {
-    "qom_mm_s":  mm.qom(y, mm.COMMON_RATE, kind="position").mean_mm_s,
+    "qom_mm_s":  mm.qom(y, mm.HARMONISED_RATE, kind="position").mean_mm_s,
     "native":    mm.qom(xyz, rec.fs, kind="position").mean_mm_s,
     "legacy":    mm.qom(xyz, rec.fs, kind="position", band="optical_legacy").mean_mm_s,
     "rate_hz":   rec.fs,
@@ -84,3 +87,46 @@ dy.surrogate_test(speed, dy.trev, n=99)
 The surrogate test asks whether the series differs from a linear Gaussian process with the
 same spectrum and distribution. Use at least 99 surrogates for anything reportable — 25 gives
 a p value that cannot go below 0.038.
+
+## Checking a dataset before you use it
+
+```python
+from micromotion import validate
+
+findings = []
+for name in rec.markers:
+    findings += validate.validate_series(
+        rec.marker(name), t=rec.time, documented_hz=rec.fs, where=f"{path}:{name}")
+
+for f in findings:
+    print(f)                       # each carries check, severity, message, where
+validate.raise_on_error(findings)  # stop rather than build on an error
+```
+
+Run this over a whole corpus before computing anything from it. On one collection of 172 files it
+found fourteen marker series whose gaps were encoded as coordinate triplets of zeros — one of them
+41 per cent of the recording — in data that had been in use for years.
+
+## Is the recording actually stationary throughout?
+
+```python
+speed = mm.speed_from_position(rec.marker("head"), rec.fs)
+print(validate.edge_motion(speed, rec.fs))     # which end, and by how much
+head, tail = validate.settling_time(speed, rec.fs)
+clean = speed[int(head * rec.fs) : len(speed) - int(tail * rec.fs)]
+```
+
+Worth doing even when you believe the recording was trimmed. A fixed trim chosen once for a
+protocol is a guess; `settling_time` measures each recording against its own settled interior.
+
+## Did a group respond to a shared moment?
+
+```python
+events = [12.4, 48.9, 91.2]                    # from the stimulus, not from the movement
+ratio  = mm.participation_ratio(series, events, fs)   # series is (n_people, n_samples)
+null   = mm.sliding_null(series, fs)                  # the same statistic at every moment
+p = (null >= ratio.mean()).mean()
+```
+
+Compare against `sliding_null`, **not** against 0.5 — see [Traps](Traps) for why testing a group
+stilling statistic against a half finds an effect in any recording whatsoever.

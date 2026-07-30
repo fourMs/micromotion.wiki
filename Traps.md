@@ -1,11 +1,18 @@
-Every item here is a mistake that was made in real analyses before the package existed.
+Every item here is a mistake that has been made in a real analysis, usually more than once. None
+of them raised an error at the time; each produced a number that looked entirely reasonable. The
+figures are measurements from the cases concerned, given so you can judge whether the concern
+applies to your own data rather than take it on trust.
+
+Where a check exists for something, it is named.
 
 ## Units
 
-**Linear acceleration from a phone is in m/s², not g.** A data dictionary said g, the analysis
-multiplied by 9.80665, and every quantity of motion in a year-long study was that factor too
-large. It survived into two figure captions and a whole report directory after the correction
-was applied elsewhere. Pass `unit=` explicitly, or better, let the reader set it.
+**Linear acceleration from a phone is usually m/s², not g.** Most phone logging apps report the
+gravity-removed channels in SI units and only the raw gravity channels in g. One data dictionary
+said g, the analysis multiplied by 9.80665, and every quantity of motion in a year-long study was
+that factor too large; the error outlived its own correction in two figure captions. Pass `unit=`
+explicitly, or let the reader set it. Sanity check: the norm of the *gravity* channels should sit
+at 1.00 if they are in g, and near 9.81 if they are not.
 
 ## Sampling rates
 
@@ -44,9 +51,13 @@ The readers convert all of them to `NaN`.
 
 ## Markers
 
-**Read by name, never by position.** Six files in one collection break the documented
-22-marker order. The README's positional quick-start mis-assigned markers in every one of them
-until it was rewritten.
+**Read by name, never by position.** Marker order is not guaranteed to match a dataset's own
+documentation: in one collection six files broke the documented 22-marker order, and a positional
+quick-start mis-assigned markers in every one of them. `mm.read` returns names.
+
+**Check for duplicated marker names too.** One file labelled two different participants, standing
+1.2 m apart, with the same name. Every name-keyed reader — `csv.DictReader`, the MoCap Toolbox,
+R's `read.delim` — silently kept one and dropped the other.
 
 ## Alignment
 
