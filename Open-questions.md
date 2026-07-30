@@ -50,7 +50,32 @@ The band-pass gives the tighter invariant and is the only one an accelerometer c
 The low-pass is what is in print. This is an editorial decision about published work, not a
 technical one.
 
-## 2. Overlap with MGT — RESOLVED 2026-07-29
+## 2. Overlap with MGT — RESOLVED 2026-07-29, the numeric gap explained 2026-07-30
+
+**The two implementations differ by one thing, not two.** `band_limited_qom` band-limits the
+*position* and not the speed derived from it. Differentiation amplifies the high end, so the
+velocity carries energy above the stated upper edge and nothing removes it. Decomposed on a
+200 Hz optical recording at a matched 0.3–10 Hz band:
+
+| recipe | mean speed | |
+|---|---|---|
+| first difference, no second band-pass | 3.1475 mm/s | MGT's |
+| central difference, no second band-pass | 3.1490 | +0.05 % — the differentiation rule is not the cause |
+| first difference, second band-pass | 2.9743 | −5.50 % — this is the whole of it |
+| central difference, second band-pass | 2.9754 | micromotion's |
+
+So the earlier phrasing, that the residual comes from "the differentiation and whether the result
+is band-limited a second time", was half wrong: differentiation contributes 0.05 per cent. At the
+respective defaults the gap is wider still, because `band_limited_qom` defaults to 0.3–15 Hz.
+
+`micromotion.qom` is the one that respects its stated band. `band_limited_qom` is kept unchanged
+so that figures computed with `musicalgestures` keep reproducing, its docstring now says so, and
+a test pins both the gap and its attribution so neither drifts silently. **Still true: say which
+package produced any number you report.**
+
+The `axial_rayleigh` disagreement below is unaffected and still open.
+
+### The 2026-07-29 record follows
 
 Decided: the modules move here and MGT depends on this package. Done in
 [fourMs/MGT-python#362](https://github.com/fourMs/MGT-python/pull/362), which is open for
