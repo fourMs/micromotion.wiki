@@ -1,7 +1,35 @@
 Unresolved decisions that affect numbers people report. Each is recorded here rather than
 settled silently.
 
-## 1. Which band the project states — DECIDED 2026-07-29
+## 0. Mean or median — OPEN, and it has already changed an outcome
+
+The package returns both; the corpus has not standardised. On a year of daily standstill the two
+rank the days at a correlation of 0.44, the mean running 1.59x the median typically and 6.8x at
+worst, and they disagree about whether the year shows any change at all (median rho = -0.17,
+p = 0.003; mean rho = +0.01, p = 0.83). A paper was dropped on the mean's answer and would not
+have been on the median's.
+
+The median is the more defensible default where a recording contains rare large events, and the
+band sweep above was tuned on medians, so reporting the mean afterwards would be optimising on
+one statistic and reporting another. But the mean is what most published figures used. Whichever
+the project picks, the rule is: say which, and never compare across the two silently.
+
+## 1. Which band the project states — DECIDED 2026-07-29, REVISED 2026-07-30 to 0.2 Hz
+
+**Settled: 0.2–10 Hz.** The lower edge was swept rather than assumed. Across seven optical
+datasets and 665 recordings the between-dataset spread is 3.2 per cent at 0.15 Hz, 2.1 at 0.20,
+2.7 at 0.25, 6.2 at 0.30 and 10.1 at 0.40, so 0.2 is where the datasets agree best and where the
+20 Hz origin dataset stops being an outlier in either direction. Checked against the failure the
+edge exists to prevent: on accelerometer data the mean-to-median speed ratio, which climbs when
+integration drift leaks through, is 2.07 at 0.2 Hz against 2.00 at 0.3 — flat, so integration is
+safe. Absolute values rise about 73 per cent because more low-frequency content is kept, and the
+filter transient grows from 27 s to 40 s at each end.
+
+One consequence to carry: for a chest-worn accelerometer the 0.2 Hz edge sits under the
+respiratory peak, so it admits breathing into the measure. That edge was optimised on optical
+head data. Whether breathing is signal or contamination depends on the question.
+
+The 2026-07-29 reasoning, which chose 0.3 Hz, follows.
 
 The 0.3-10 Hz band-pass. The invariant is about 5.0 mm/s in mean speed, or 4.42 in median, and
 the seven-dataset spread is 2.2 per cent. The deciding argument was not the tighter number but

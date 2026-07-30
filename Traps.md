@@ -66,6 +66,38 @@ strikingly sharp.
 fourteenfold. `QomResult.binned` marks it `partial`, and marks the filter-contaminated ends
 `filter_transient`.
 
+## The statistic is not a detail
+
+**Do not compare a mean against a median, and say which you used.** On a year of daily
+standstill, holding pipeline, band and integration fixed and changing only the statistic, the
+mean and the median rank the 365 days at a correlation of 0.44. The mean runs 1.59 times the
+median typically and 6.8 times at worst. They answered the study's headline question
+differently: across the year the median declines (rho = -0.17, p = 0.003) and the mean does not
+move at all (rho = +0.01, p = 0.83). The mean follows the occasional fidget, the median the
+baseline sway. A paper was dropped on the mean's answer.
+
+## Deposited data is not always what it says
+
+**Check that a standstill recording is standstill throughout.** Exports get trimmed by hand, or
+not at all, and what survives at the edges is people walking into position and settling. Of 1464
+recordings in one corpus, 680 move at more than twice their settled level at an edge, and one
+ends at 1608 mm/s against a settled 3.06 — walking. A whole-recording median hides it completely.
+`mm.validate.edge_motion` finds them and `mm.validate.settling_time` says how much to trim.
+
+**A fixed trim is a guess.** One collection trims twelve seconds for a synchronisation clap. The
+measurement says twenty-five at the median and thirty-five at the ninetieth percentile.
+
+**A ratio test needs an absolute floor.** On a near-motionless reference marker, twice the
+settled level is still nothing. Two flags in one corpus are 2x on 0.1 mm/s.
+
+## Conversions that lose data silently
+
+**C3D stops at 65 535 frames.** The count is a 16-bit field, so a conversion through C3D
+truncates at 327.7 s of a 360 s recording and says nothing. Seven sessions were nearly deposited
+that way, complete-looking, missing their last thirty-two seconds. Prefer a direct export, and
+treat a frame count of exactly 65 535 or 65 536 as a bug rather than a coincidence —
+`mm.validate.frame_count` does.
+
 ## Comparisons that look fine and are not
 
 **Task instruction dominates everything.** In one corpus: "stand as still as possible" gives

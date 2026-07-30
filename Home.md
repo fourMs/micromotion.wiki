@@ -10,13 +10,16 @@ things that change independently of a release.
 
 ## The one-paragraph summary
 
-Quantity of motion is the average speed of a body part, band-limited to 0.3–10 Hz, in
+Quantity of motion is the average speed of a body part, band-limited to 0.2–10 Hz, in
 millimetres per second. Compute it with `mm.qom(data, fs, kind=...)`. Read files with
 `mm.read(path)`, which dispatches on content. Compare across datasets only after
-`mm.to_rate(x, fs, mm.COMMON_RATE)`, and only within a matching body placement and a matching
-task instruction.
+`mm.to_rate(x, fs, mm.HARMONISED_RATE)` — 100 Hz, or `mm.COMMON_RATE` at 20 Hz if a 20 Hz
+collection has to be included, which costs up to 10 per cent per recording. And only within a
+matching body placement and a matching task instruction.
+
+Before trusting any of it, run `mm.validate.validate_series` over the input.
 
 ## Status
 
-Version 0.2.0, unreleased on PyPI. Not yet tagged, because the band convention question under
-[Open questions](Open-questions) affects a headline number in the README.
+**Version 0.7.0, on PyPI** — `pip install micromotion`. The band question that held up the first
+release is settled at 0.2–10 Hz; see [Open questions](Open-questions).
