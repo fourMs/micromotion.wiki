@@ -59,6 +59,26 @@ quick-start mis-assigned markers in every one of them. `mm.read` returns names.
 1.2 m apart, with the same name. Every name-keyed reader — `csv.DictReader`, the MoCap Toolbox,
 R's `read.delim` — silently kept one and dropped the other.
 
+**Repair gaps before averaging markers, not after.** Averaging several markers into one
+position -- a "head" from three head markers -- is routine and looks harmless. It is not, if the
+gaps are still encoded as `0.000 0.000 0.000`, because the average destroys the evidence: the
+mean of two real coordinates and one zero triplet is a perfectly finite point, and no later gap
+check will flag it. Most pipelines repair at the end, which is exactly too late.
+
+The bias is clean and multiplicative, because markers on one segment move together. With `n`
+markers of which `k` are dead, the average moves at `(n - k) / n` of the true amplitude -- one
+dead marker of three is exactly **two thirds**, so a third of the motion disappears. Partial gaps
+push the other way: each gap frame drags the average half a metre toward the origin and back,
+which *inflates* the measure.
+
+Both faces of this were live in one 86-session collection for years. 22 files had head-marker gaps,
+four had a marker never tracked at all, and correcting it moved 19 files by more than half a per
+cent -- the largest by 79 per cent. Maximum quantity of motion fell from 38.9 to 15.2 mm/s.
+
+The reason nobody noticed: **the median moved by one per cent.** A robust statistic is robust to
+this too. Do not read a stable headline number as evidence that the recordings underneath it are
+sound. `mm.validate.marker_average(markers)` checks a marker set before you combine it.
+
 ## Alignment
 
 **Never cross-correlate two drifting signals directly.** Over 200 pairs of *independent*
