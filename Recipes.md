@@ -130,3 +130,50 @@ p = (null >= ratio.mean()).mean()
 
 Compare against `sliding_null`, **not** against 0.5 — see [Traps](Traps) for why testing a group
 stilling statistic against a half finds an effect in any recording whatsoever.
+
+## Reading a phone log that has a synchronisation clap in it
+
+The clap is a timing marker, not movement, and it is enormous relative to what follows — on one
+StillStanding365 day it reaches 10.29 m/s² against a body maximum of 0.155, **66x the signal**.
+Left in it sets the y-axis of any plot, dominates any spectrum, and feeds a peak detector a
+transient that is not a breath.
+
+```python
+import micromotion as mm
+
+# trim the settling window from the start only, keeping the tail
+rec = mm.read_phone("221.tsv", trim_start_s=35, trim_end_s=0)
+```
+
+35 s is the measured settling time for this corpus, not a guess: both posture and heart rate are
+still moving before then. Using 12 s — as an earlier pipeline did — leaves enough settling in to
+hide a real year-long trend behind it.
+
+## Checking that a coordinate rotation was correct
+
+Quantity of motion is rotation-invariant, so it is the test:
+
+```python
+before = qom(data)
+rotated = data.copy()
+rotated[:, 1::3] = -data[:, 2::3]     # Y_new = -Z_old
+rotated[:, 2::3] =  data[:, 1::3]     # Z_new =  Y_old
+assert abs(qom(rotated) - before) / before < 1e-12
+```
+
+If it moves at all, the transform is not a rotation — most likely an axis swap, which is a
+reflection and reverses every sway direction while leaving magnitudes untouched.
+
+## Working with audio you cannot redistribute
+
+Copyrighted stimuli can still be characterised in a public deposit: deposit the *features*. A
+tempogram is an autocorrelation of an onset envelope and carries no spectral content; per-second
+spectral summaries are five numbers a second from a 44.1 kHz source. Neither inverts to audio.
+
+This matters beyond compliance. A figure drawn from the audio can only show the tracks you may
+publish, so half its panels vanish; a figure drawn from deposited features shows all of them and
+reproduces from the public record alone.
+
+Choose the feature for the question. Tempo alone did not separate six stimuli here — three sat at
+120 bpm and two at 140 — while the harmonic fraction split them cleanly, from 0.002 for a metronome
+to 0.78 for the music tracks.
