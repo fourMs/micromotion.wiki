@@ -38,7 +38,7 @@ head data. Whether breathing is signal or contamination depends on the question.
 
 The 2026-07-29 reasoning, which chose 0.3 Hz, follows.
 
-The 0.3-10 Hz band-pass. The invariant is about 5.0 mm/s in mean speed, or 4.42 in median, and
+The 0.2-10 Hz band-pass. The invariant is about 5.0 mm/s in mean speed, or 4.42 in median, and
 the seven-dataset spread is 2.2 per cent. The deciding argument was not the tighter number but
 that the low-pass degenerates at low sampling rates: on 20 Hz data its cutoff sits on Nyquist
 and it removes 0.0000 per cent of the energy, so the origin study of the whole corpus was being
@@ -48,7 +48,7 @@ compared unfiltered against filtered championship data. The original analysis fo
 
 Two conventions, differing by 15.5 per cent on identical optical data:
 
-- **0.3–10 Hz band-pass** — usable on every sensor; across seven independent optical datasets
+- **0.2–10 Hz band-pass** — usable on every sensor; across seven independent optical datasets
   the median head speed converges to 4.42 mm/s with a 3.5 per cent spread.
 - **10 Hz low-pass, no lower edge** — the convention behind most published figures; the same
   datasets spread 5.9 per cent.
@@ -62,7 +62,7 @@ technical one.
 **The two implementations differ by one thing, not two.** `band_limited_qom` band-limits the
 *position* and not the speed derived from it. Differentiation amplifies the high end, so the
 velocity carries energy above the stated upper edge and nothing removes it. Decomposed on a
-200 Hz optical recording at a matched 0.3–10 Hz band:
+200 Hz optical recording at a matched band:
 
 | recipe | mean speed | |
 |---|---|---|
@@ -108,7 +108,7 @@ The implementations disagree. On one 200 Hz optical recording:
 |---|---|
 | MGT `band_limited_qom`, 0.3–15 Hz default | 5.675 mm/s |
 | MGT `band_limited_qom`, forced to 0.3–10 Hz | 5.594 mm/s |
-| `micromotion.qom`, 0.3–10 Hz | 5.455 mm/s |
+| `micromotion.qom`, matched band | 5.455 mm/s |
 
 MGT's default band reaches to 15 Hz rather than 10, it differentiates with a two-point
 difference, and it does not band-limit again after differentiating. Three possible
