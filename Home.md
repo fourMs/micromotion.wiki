@@ -17,8 +17,9 @@ new. Come here when something has gone wrong, or when you want to know why a def
 
 ## The one-paragraph summary
 
-Quantity of motion is the average speed of a body part, band-limited to 0.2–10 Hz, in millimetres
-per second. Compute it with `mm.qom(data, fs, kind=...)`. Read files with `mm.read(path)`, which
+Quantity of motion is the average speed of a body part, band-limited to **0.2–5 Hz** (`mm.BAND`),
+in millimetres per second. Jerk and other high derivatives use `mm.WIDEBAND`, 0.2–10 Hz, wherever
+the sampling rate can deliver it. Compute it with `mm.qom(data, fs, kind=...)`. Read files with `mm.read(path)`, which
 dispatches on content rather than on the file extension. Validate before you trust:
 `mm.validate.validate_series(...)`. Compare across datasets only after
 `mm.to_rate(x, fs, mm.HARMONISED_RATE)`, and only within a matching body placement and a matching

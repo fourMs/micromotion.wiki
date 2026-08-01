@@ -41,9 +41,18 @@ assert the count you expect, and fail loudly when it is not there.
 returns exactly 250 Hz for a 256 Hz recording, and 636 Hz for one arriving at 106. Count
 samples over the elapsed span — `mm.measured_rate`.
 
-**A row rate is not a sensor rate.** One phone logger writes a row whenever *any* sensor
-updates, repeating the previous accelerometer value in between: 100 Hz of rows, 16.7 Hz of
-actual accelerometer updates.
+**A row rate is not a sensor rate, and a grid is neither.** One phone logger writes a row whenever
+*any* sensor updates, repeating the previous value in between — about 170 Hz of rows over a 50 Hz
+accelerometer, with 89 per cent of rows duplicated. Resample that to a uniform 100 Hz file and
+nothing downstream can tell it is an upsample. Carry the measured sensor rate as its own column.
+
+**A fused channel runs at the speed of its slowest input.** That logger's deposited motion channel
+is linear acceleration, derived by fusing accelerometer, gyroscope and magnetometer. The
+accelerometer runs at 50 Hz, the gyroscope at 15 — and the fused channel at 15. The ceiling is a
+property of the channel recorded, not of the hardware, and the same instrument has a raw channel
+three times faster underneath it. Which channel is right depends on the measure: the raw one
+carries gravity, so a lean inflates band-limited *speed* about fourfold but inflates *jerk* only
+about 1.5×, because tilt is low-frequency and jerk is high-frequency.
 
 **Never upsample.** An analysis that upsampled 20 Hz data to 25 Hz produced multifractal
 widths up to 6.6 where the plausible range is about 1. Nothing failed. `mm.to_rate` raises
@@ -267,6 +276,56 @@ that had been corrected to 5.0, and nothing noticed because nothing connected th
 Read the values at draw time and print them, so the caption can be checked without opening the PDF.
 And make figures a prerequisite in the build: `make` tracking only `.tex` files means a regenerated
 plot never triggers a rebuild.
+
+## Reliability can certify an artefact
+
+A jerk value computed on a 100 Hz grid over a 15 Hz sensor scored **0.983** on split-half
+reliability — first half of a recording against the second — the second highest of any collection
+in the corpus, and it was read as proof the measure was not amplified noise.
+
+It was the reliability of the upsampling. Interpolation is deterministic, so its artefacts repeat
+perfectly between the halves of a recording. The honest value, from a channel that could carry the
+band, was **0.909** — *lower*. A deterministic artefact is the most stable thing in any pipeline.
+
+Reliability tells you a measure is stable, not that it measures the thing you named it after. An
+odd-against-even-windows statistic *within* a recording does not share the failure mode, because
+interpolation kinks contribute equally to both halves.
+
+## A verdict written as a constant string
+
+One script printed `(flat -> NO habituation)` and titled its figure `FLAT ... (no habituation)` as
+literal text, whatever the statistics came out as. They came out r = −0.114, p = 0.038 — and the
+same number was cited elsewhere in the same project as evidence *for* the effect. Both files were
+right about the arithmetic, and the contradiction was invisible because re-running the script could
+never change the sentence.
+
+Derive verdict text from the value. A conclusion that cannot be falsified by re-running the code is
+not a result.
+
+## A deliverability gate in only one place is not a gate
+
+A scan computed a wideband jerk for every recording whether or not its rate could carry the band,
+leaving the check to the consumer. The obvious consumer filter — "the value is not null" —
+readmitted every recording the gate was meant to exclude, because the scan had produced a number
+for all of them.
+
+Enforce deliverability where the value is produced *and* where it is consumed, and test against the
+measured sensor rate rather than against nullity.
+
+## One hardcoded constant can manufacture a significant result
+
+A script analysing a collection recorded at two different sampling rates carried `FS = 20.0` and
+applied it to every file. The 100 Hz half was scaled by 20 instead of 100 and band-passed at the
+wrong frequencies, so it read about five times too still.
+
+The consequence was not a wrong number, it was a *finding*. The mis-scaled batch had both lower
+apparent motion and shorter inter-person spacing, so a proximity hypothesis — do people standing
+closer together stand stiller — came out at Spearman +0.382, p = 0.0009. Within each batch
+separately the correlation was non-significant and of **opposite sign**. It was a line drawn
+between two clusters. Corrected, the effect is +0.144, p = 0.25.
+
+Read the rate from each file. And when a pooled correlation is much stronger than any of its
+subgroups, suspect Simpson's paradox before celebrating.
 
 ## The version string lives in two places
 

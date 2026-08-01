@@ -21,9 +21,25 @@ literature uses, so a median-based figure will not be directly comparable to pub
 Whichever you choose: **say which, and never compare across the two silently.** They can rank the
 same recordings differently, not merely scale them.
 
-## Why the band is 0.2–10 Hz
+## Why the band is 0.2–5 Hz
 
-**Settled: 0.2–10 Hz.** The lower edge was swept rather than assumed. Across seven optical
+**Settled: 0.2–5 Hz** (`mm.BAND`), with `mm.WIDEBAND` at 0.2–10 Hz for jerk where the rate allows.
+The ceiling moved from 10 Hz to 5 Hz on 2026-07-31 and the reason is deliverability, not preference:
+a 10 Hz ceiling sits *exactly* on Nyquist for a 20 Hz collection, and above Nyquist for a
+phone whose fused motion channel updates at 15 Hz. A band the data cannot deliver is a defect that
+returns a plausible number. Quantity of motion moves by at most 2.3 per cent; jerk moves far more,
+which is why it keeps the wider band and is null wherever the rate cannot reach it.
+
+**A caution the first version of this decision got wrong.** The argument for keeping 10 Hz was that
+jerk needs it — supported by a table comparing jerk at 5 Hz against jerk at 10 Hz for every
+collection, *including collections that could not deliver 10 Hz at all*. Those rows compared a
+measurement against an interpolation. Check deliverability before computing a comparison, not after.
+
+**And deliverability belongs to a channel, not a collection.** The phone collection above regained
+a wideband jerk from its raw accelerometer, which runs at 50 Hz where the deposited fused channel
+runs at 15. See the fusion section in the `rates` documentation.
+
+The lower edge, unchanged at 0.2 Hz, was swept rather than assumed. Across seven optical
 datasets and 665 recordings the between-dataset spread is 3.2 per cent at 0.15 Hz, 2.1 at 0.20,
 2.7 at 0.25, 6.2 at 0.30 and 10.1 at 0.40, so 0.2 is where the datasets agree best and where the
 20 Hz origin dataset stops being an outlier in either direction. Checked against the failure the
@@ -36,7 +52,7 @@ One consequence to carry: for a chest-worn accelerometer the 0.2 Hz edge sits un
 respiratory peak, so it admits breathing into the measure. That edge was optimised on optical
 head data. Whether breathing is signal or contamination depends on the question.
 
-The 2026-07-29 reasoning, which chose 0.3 Hz, follows.
+The earlier reasoning, which chose 0.3 Hz and then a 10 Hz ceiling, follows as history.
 
 The 0.2-10 Hz band-pass. The invariant is about 5.0 mm/s in mean speed, or 4.42 in median, and
 the seven-dataset spread is 2.2 per cent. The deciding argument was not the tighter number but
