@@ -32,7 +32,7 @@ row = {
 Carry the native and legacy columns even if you do not use them. Someone will ask, and
 recomputing a corpus takes ten minutes.
 
-Record the **task instruction** and the **body placement** in the same table. They matter
+Record the task instruction and the body placement in the same table. They matter
 more than any filter choice.
 
 ## Separating breathing and heartbeat from posture
@@ -128,13 +128,13 @@ null   = mm.sliding_null(series, fs)                  # the same statistic at ev
 p = (null >= ratio.mean()).mean()
 ```
 
-Compare against `sliding_null`, **not** against 0.5 — see [Traps](Traps) for why testing a group
+Compare against `sliding_null`, not against 0.5 — see [Traps](Traps) for why testing a group
 stilling statistic against a half finds an effect in any recording whatsoever.
 
 ## Reading a phone log that has a synchronisation clap in it
 
 The clap is a timing marker, not movement, and it is enormous relative to what follows — on one
-StillStanding365 day it reaches 10.29 m/s² against a body maximum of 0.155, **66x the signal**.
+StillStanding365 day it reaches 10.29 m/s² against a body maximum of 0.155, 66x the signal.
 Left in it sets the y-axis of any plot, dominates any spectrum, and feeds a peak detector a
 transient that is not a breath.
 

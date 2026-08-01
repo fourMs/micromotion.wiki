@@ -1,23 +1,23 @@
-Practical notes for people using **micromotion**: things that are useful to know but that change
+Practical notes for people using micromotion: things that are useful to know but that change
 independently of a release, and things too specific or too opinionated for the reference
 documentation.
 
 The reference documentation — installation, the API, and an explanation of every method with its
 citation — lives at
-**[fourms.github.io/micromotion](https://fourms.github.io/micromotion/)**. Start there if you are
+[fourms.github.io/micromotion](https://fourms.github.io/micromotion/). Start there if you are
 new. Come here when something has gone wrong, or when you want to know why a default is what it is.
 
 ## Pages
 
-- **[Traps](Traps)** — mistakes that have been made in real analyses, and how to avoid them. Most
+- [Traps](Traps) — mistakes that have been made in real analyses, and how to avoid them. Most
   produce a plausible number rather than an error, which is what makes them worth listing.
-- **[Recipes](Recipes)** — worked examples for questions that come up repeatedly.
-- **[Design decisions](Open-questions)** — where a default came from, what is still unsettled, and
+- [Recipes](Recipes) — worked examples for questions that come up repeatedly.
+- [Design decisions](Open-questions) — where a default came from, what is still unsettled, and
   where this package deliberately disagrees with another.
 
 ## The one-paragraph summary
 
-Quantity of motion is the average speed of a body part, band-limited to **0.2–5 Hz** (`mm.BAND`),
+Quantity of motion is the average speed of a body part, band-limited to 0.2–5 Hz (`mm.BAND`),
 in millimetres per second. Jerk and other high derivatives use `mm.WIDEBAND`, 0.2–10 Hz, wherever
 the sampling rate can deliver it. Compute it with `mm.qom(data, fs, kind=...)`. Read files with `mm.read(path)`, which
 dispatches on content rather than on the file extension. Validate before you trust:
@@ -27,12 +27,12 @@ task instruction — those two constrain comparability far more than any filter 
 
 ## Two things that surprise most new users
 
-**The task instruction dominates everything.** In one corpus, "stand as still as possible" gave
+The task instruction dominates everything. In one corpus, "stand as still as possible" gave
 4.4 mm/s, "stand in a relaxed posture" 4.8, "you may sway if you wish" 39–42, and a performance
 that included walking 13.8. No filtering makes those comparable, and no amount of methodological
 care rescues a comparison across them.
 
-**Placement changes what the number is about.** A head marker and a chest-worn sensor on the same
+Placement changes what the number is about. A head marker and a chest-worn sensor on the same
 person correlate at about 0.06. Two units on the same skull correlate at 0.93. A body-worn
 accelerometer additionally cannot separate leaning from moving without a gyroscope — measured
 against one, tilt inflated the figure by 1.56×.

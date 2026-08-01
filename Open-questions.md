@@ -18,24 +18,24 @@ band sweep below was tuned on medians, so reporting the mean afterwards would me
 parameter on one statistic and reporting another. But the mean is what most of the existing
 literature uses, so a median-based figure will not be directly comparable to published values.
 
-Whichever you choose: **say which, and never compare across the two silently.** They can rank the
+Whichever you choose: say which, and never compare across the two silently. They can rank the
 same recordings differently, not merely scale them.
 
 ## Why the band is 0.2–5 Hz
 
-**Settled: 0.2–5 Hz** (`mm.BAND`), with `mm.WIDEBAND` at 0.2–10 Hz for jerk where the rate allows.
+Settled: 0.2–5 Hz (`mm.BAND`), with `mm.WIDEBAND` at 0.2–10 Hz for jerk where the rate allows.
 The ceiling moved from 10 Hz to 5 Hz on 2026-07-31 and the reason is deliverability, not preference:
 a 10 Hz ceiling sits *exactly* on Nyquist for a 20 Hz collection, and above Nyquist for a
 phone whose fused motion channel updates at 15 Hz. A band the data cannot deliver is a defect that
 returns a plausible number. Quantity of motion moves by at most 2.3 per cent; jerk moves far more,
 which is why it keeps the wider band and is null wherever the rate cannot reach it.
 
-**A caution the first version of this decision got wrong.** The argument for keeping 10 Hz was that
+A caution the first version of this decision got wrong. The argument for keeping 10 Hz was that
 jerk needs it — supported by a table comparing jerk at 5 Hz against jerk at 10 Hz for every
 collection, *including collections that could not deliver 10 Hz at all*. Those rows compared a
 measurement against an interpolation. Check deliverability before computing a comparison, not after.
 
-**And deliverability belongs to a channel, not a collection.** The phone collection above regained
+And deliverability belongs to a channel, not a collection. The phone collection above regained
 a wideband jerk from its raw accelerometer, which runs at 50 Hz where the deposited fused channel
 runs at 15. See the fusion section in the `rates` documentation.
 
@@ -64,9 +64,9 @@ compared unfiltered against filtered championship data. The original analysis fo
 
 Two conventions, differing by 15.5 per cent on identical optical data:
 
-- **0.2–10 Hz band-pass** — usable on every sensor; across seven independent optical datasets
+- 0.2–10 Hz band-pass — usable on every sensor; across seven independent optical datasets
   the median head speed converges to 4.42 mm/s with a 3.5 per cent spread.
-- **10 Hz low-pass, no lower edge** — the convention behind most published figures; the same
+- 10 Hz low-pass, no lower edge — the convention behind most published figures; the same
   datasets spread 5.9 per cent.
 
 The band-pass gives the tighter invariant and is the only one an accelerometer can confirm.
@@ -75,7 +75,7 @@ technical one.
 
 ## If you also use musicalgestures (MGT): the two disagree by about 5 per cent
 
-**The two implementations differ by one thing, not two.** `band_limited_qom` band-limits the
+The two implementations differ by one thing, not two. `band_limited_qom` band-limits the
 *position* and not the speed derived from it. Differentiation amplifies the high end, so the
 velocity carries energy above the stated upper edge and nothing removes it. Decomposed on a
 200 Hz optical recording at a matched band:
@@ -93,8 +93,8 @@ respective defaults the gap is wider still, because `band_limited_qom` defaults 
 
 `micromotion.qom` is the one that respects its stated band. `band_limited_qom` is kept unchanged
 so that figures computed with `musicalgestures` keep reproducing, its docstring now says so, and
-a test pins both the gap and its attribution so neither drifts silently. **Still true: say which
-package produced any number you report.**
+a test pins both the gap and its attribution so neither drifts silently. Still true: say which
+package produced any number you report.
 
 The `axial_rayleigh` disagreement below is unaffected and still open.
 
@@ -114,7 +114,7 @@ The original analysis follows.
 
 ### Background
 
-MGT's **unreleased** `main` branch already contains `band_limited_qom`, `accel_to_speed`,
+MGT's unreleased `main` branch already contains `band_limited_qom`, `accel_to_speed`,
 `read_qtm_tsv`, `cop_sway_metrics` and `respiration_rate`, credited in their docstrings to the
 same source study as this package. They are absent from the released 1.6.9.
 
