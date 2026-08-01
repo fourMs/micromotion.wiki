@@ -138,12 +138,12 @@ resolutions:
 3. Scope `micromotion` to what MGT genuinely lacks — the readers, the resampling rules, the
    alignment module, circular statistics.
 
-Option 2 fits the stated architecture. Until it is decided, **state which package produced
-any number you report.**
+Option 2 fits the stated architecture. Until it is decided, state which package produced
+any number you report.
 
 ## Deposited datasets keep their own copies of these functions
 
-`micromotion` is on PyPI as of 0.7.0, but research datasets deposited alongside this work still
+`micromotion` is on PyPI, but research datasets deposited alongside this work still
 carry their own copies of the functions they need. That is deliberate rather than an oversight: a
 deposited record has to run standalone for someone who downloads only that record, so it cannot
 depend on a package being installable years later. Those copies are verified numerically against

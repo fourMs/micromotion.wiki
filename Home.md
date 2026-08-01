@@ -39,10 +39,23 @@ against one, tilt inflated the figure by 1.56×.
 
 ## Version
 
-**0.7.0**, on PyPI: `pip install micromotion`.
+`pip install micromotion`. The current version is the one on
+[PyPI](https://pypi.org/project/micromotion/) and in the repository's `pyproject.toml` — this page
+deliberately does not name it, because it said 0.7.0 for five releases after 0.7.0.
 
 ## Contributing
 
 Issues and pull requests at [fourMs/micromotion](https://github.com/fourMs/micromotion). If you
 find a case where a default here gives a misleading answer, that is the most useful kind of issue
 to file — most of the defaults exist because someone hit exactly that.
+
+## The other fourMs toolboxes
+
+Separate packages with separate release cycles, built to be used together and sharing
+several implementations, so the same measure computed in two of them agrees.
+
+| Toolbox | What it is for | Docs |
+|---|---|---|
+| [Musical Gestures Toolbox](https://github.com/fourMs/MGT-python) (`musicalgestures`) | video and audio: motiongrams, videograms, motion analysis from ordinary video | [wiki](https://github.com/fourMs/MGT-python/wiki) |
+| [ambiscape](https://github.com/fourMs/ambiscape) | soundscapes: the sonic ambience of a place | [wiki](https://github.com/fourMs/ambiscape/wiki) |
+| [musiscape](https://github.com/fourMs/musiscape) | music collections: comparing many tracks and albums | no wiki yet |
