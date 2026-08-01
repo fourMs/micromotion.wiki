@@ -58,4 +58,4 @@ several implementations, so the same measure computed in two of them agrees.
 |---|---|---|
 | [Musical Gestures Toolbox](https://github.com/fourMs/MGT-python) (`musicalgestures`) | video and audio: motiongrams, videograms, motion analysis from ordinary video | [wiki](https://github.com/fourMs/MGT-python/wiki) |
 | [ambiscape](https://github.com/fourMs/ambiscape) | soundscapes: the sonic ambience of a place | [wiki](https://github.com/fourMs/ambiscape/wiki) |
-| [musiscape](https://github.com/fourMs/musiscape) | music collections: comparing many tracks and albums | no wiki yet |
+| [musiscape](https://github.com/fourMs/musiscape) | music collections: comparing many tracks and albums | [wiki](https://github.com/fourMs/musiscape/wiki) |
