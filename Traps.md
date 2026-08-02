@@ -127,6 +127,64 @@ Flag the partial final bin. Including it once inflated a deposited series three-
 fourteenfold. `QomResult.binned` marks it `partial`, and marks the filter-contaminated ends
 `filter_transient`.
 
+## Statistics that return an impossible value
+
+A wrong number that is out of range is the lucky case, because it can be spotted. Two of these were
+found in this package in August 2026, and both had been believed for months.
+
+`axial_rayleigh` returned NEGATIVE p-values before 0.13.0. It used Zar's small-Z series, which is a
+first-order correction valid for small `Z` and goes negative once `Z² − 2Z` exceeds `4n` — that is,
+whenever the axis is strongly preferred, which is exactly the case the test exists to detect. It had
+reached published output: a report printed a negative probability for every one of six championship
+editions. Fixed by taking the p-value from `circular.rayleigh`, so there is one Rayleigh
+approximation in the package rather than two.
+
+The general form: an approximation with a stated validity range will not tell you when you have left
+it. If a formula was derived for small values and you are applying it to large ones, check the
+output against its own definition — a probability outside [0, 1] is the visible tip of that.
+
+## A spectral peak on a red spectrum
+
+`respiratory_peak` did not measure breathing before 0.13.0, and this is worth understanding rather
+than just avoiding, because it applies to any slow rhythm.
+
+A periodogram of belt or body motion is red: power falls with frequency. A breathing bump therefore
+sits on a much larger downward slope, and the maximum of a decreasing function over an interval is
+its left endpoint. Measured against sixteen thoracic belts, the spectral version returned a median
+7.5 breaths per minute against the belts' own timing of 16.8, and ranked participants at Spearman
+−0.32 — worse than useless, since it carried no information about who breathed faster.
+
+Four repairs were measured and all four rejected: raising the band floor to 0.20 Hz, band-passing
+before the periodogram, taking the most prominent local maximum instead of the global one, and
+dividing out a fitted power law. The second is worth remembering on its own — band-passing cannot
+help, because the maximum inside a band is unaffected by filtering inside that same band. People
+propose it anyway.
+
+Two symptoms to recognise: values landing exactly on the band's lower edge, and a rank correlation
+near zero against any independent measure of the same thing. `cardiac_peak` does not have this
+problem, because its band sits above the slope and the ballistocardiac impulse is a real peak.
+
+## Degrees or radians
+
+`balance.axial_rayleigh` takes degrees. `circular.rayleigh_axial` takes radians. Given their own
+units they agree with each other and with the textbook to 2e-16.
+
+Feeding radians to the degrees function does not raise. It converts already-small numbers a second
+time, collapsing every angle towards zero, and `R` runs towards 1 — which reads as an extremely
+concentrated axis. That was reported for months as the two functions disagreeing about the method.
+An implausibly high resultant length is the symptom.
+
+## The environment is part of the result
+
+An installation was found in August 2026 with `micromotion` 0.8.2 in it, carrying
+`BAND = (0.2, 10.0)` — a band the corpus had abandoned. Anything reading `mm.BAND` there would have
+computed at the wrong band silently, and only `mm.WIDEBAND` would have raised, because it did not
+exist yet.
+
+Before trusting a batch of results, print `mm.__version__` and `mm.BAND`. Note that an editable
+install reports stale packaging metadata, so `importlib.metadata.version` can disagree with
+`__version__`; the latter is right.
+
 ## The statistic is not a detail
 
 Do not compare a mean against a median, and say which you used. On a year of daily
