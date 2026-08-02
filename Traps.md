@@ -1,5 +1,5 @@
-Every item here is a mistake that has been made in a real analysis, usually more than once. None
-of them raised an error at the time; each produced a number that looked entirely reasonable. The
+Every item here is a mistake we have made in a real analysis, usually more than once. None of them
+raised an error at the time, and each produced a number that looked entirely reasonable. The
 figures are measurements from the cases concerned, given so you can judge whether the concern
 applies to your own data rather than take it on trust.
 
@@ -15,8 +15,8 @@ explicitly, or let the reader set it. Sanity check: the norm of the *gravity* ch
 at 1.00 if they are in g, and near 9.81 if they are not.
 
 A harmonised layer that records the unit does not save you if the consumer assumes one. The
-same error came back in a different shape: a derived table carried `unit` correctly per row --
-`mm` for optical collections, `m/s^2` for one accelerometer collection, `g` for two others -- and
+same error came back in a different shape. A derived table carried `unit` correctly per row, with
+`mm` for optical collections, `m/s^2` for one accelerometer collection and `g` for two others, and
 an analysis script hardcoded `unit="g"` when reading it. Everything from the m/s^2 collection came
 out 9.80665 times too large. Read the unit from the data beside the numbers; a column that exists
 and is ignored is no better than one that was never written.
@@ -26,8 +26,8 @@ found, every Spearman correlation in the affected report was *unchanged*, becaus
 is invariant to multiplication by a positive constant. Only the reported magnitudes were wrong.
 That is a comfort and a warning: correlations will not tell you your units are broken, so if a
 pipeline reports only rank statistics, nothing in it is checking your scale. Print a median in
-physical units somewhere, and compare it against what the phenomenon should be -- quiet standing
-is a few mm/s, not tens.
+physical units somewhere, and compare it against what the phenomenon should be, since quiet
+standing is a few mm/s and not tens.
 
 Silent emptiness is the failure mode to design against. In one afternoon a glob returned zero
 files after a folder restructure, a second returned zero after a file-extension rename, and a
@@ -39,16 +39,16 @@ assert the count you expect, and fail loudly when it is not there.
 
 Do not invert the median interval. Where timestamps are rounded to milliseconds, that
 returns exactly 250 Hz for a 256 Hz recording, and 636 Hz for one arriving at 106. Count
-samples over the elapsed span — `mm.measured_rate`.
+samples over the elapsed span with `mm.measured_rate`.
 
 A row rate is not a sensor rate, and a grid is neither. One phone logger writes a row whenever
-*any* sensor updates, repeating the previous value in between — about 170 Hz of rows over a 50 Hz
-accelerometer, with 89 per cent of rows duplicated. Resample that to a uniform 100 Hz file and
+*any* sensor updates, repeating the previous value in between, which gives about 170 Hz of rows
+over a 50 Hz accelerometer, with 89 per cent of rows duplicated. Resample that to a uniform 100 Hz file and
 nothing downstream can tell it is an upsample. Carry the measured sensor rate as its own column.
 
 A fused channel runs at the speed of its slowest input. That logger's deposited motion channel
 is linear acceleration, derived by fusing accelerometer, gyroscope and magnetometer. The
-accelerometer runs at 50 Hz, the gyroscope at 15 — and the fused channel at 15. The ceiling is a
+accelerometer runs at 50 Hz, the gyroscope at 15, and the fused channel at 15. The ceiling is a
 property of the channel recorded, not of the hardware, and the same instrument has a raw channel
 three times faster underneath it. Which channel is right depends on the measure: the raw one
 carries gravity, so a lean inflates band-limited *speed* about fourfold but inflates *jerk* only
@@ -64,7 +64,7 @@ Two conventions are in circulation and differ by about 15 per cent. A 10 Hz low-
 the slow postural drift; the 0.2–10 Hz band-pass does not. Both are legitimate; quoting a
 number without saying which is not. An accelerometer can only use the band-pass.
 
-A 10 Hz low-pass cannot be computed at 20 Hz — the cutoff is Nyquist there and no
+A 10 Hz low-pass cannot be computed at 20 Hz, since the cutoff is Nyquist there and no
 transition band remains.
 
 ## Sentinels
@@ -72,9 +72,9 @@ transition band remains.
 Each of these is a plausible-looking number that is not a measurement, and each has been read
 as data:
 
-- an optical marker "at the origin" — a zero coordinate triplet is a gap code
-- a centre of pressure at exactly (0.5, 0.5) — that is the middle of a board with nobody on it
-- a respiration sample at 0 or 1023 — the converter's rails, not the waveform
+- an optical marker "at the origin"—a zero coordinate triplet is a gap code
+- a centre of pressure at exactly (0.5, 0.5)—that is the middle of a board with nobody on it
+- a respiration sample at 0 or 1023—the converter's rails, not the waveform
 - exact-zero accelerometer rows at the start of a phone recording
 
 The readers convert all of them to `NaN`.
@@ -86,24 +86,24 @@ documentation: in one collection six files broke the documented 22-marker order,
 quick-start mis-assigned markers in every one of them. `mm.read` returns names.
 
 Check for duplicated marker names too. One file labelled two different participants, standing
-1.2 m apart, with the same name. Every name-keyed reader — `csv.DictReader`, the MoCap Toolbox,
-R's `read.delim` — silently kept one and dropped the other.
+1.2 m apart, with the same name. Every name-keyed reader silently kept one and dropped the other,
+including `csv.DictReader`, the MoCap Toolbox and R's `read.delim`.
 
-Repair gaps before averaging markers, not after. Averaging several markers into one
-position -- a "head" from three head markers -- is routine and looks harmless. It is not, if the
-gaps are still encoded as `0.000 0.000 0.000`, because the average destroys the evidence: the
-mean of two real coordinates and one zero triplet is a perfectly finite point, and no later gap
-check will flag it. Most pipelines repair at the end, which is exactly too late.
+Repair gaps before averaging markers, not after. Averaging several markers into one position, a
+"head" built from three head markers say, is routine and looks harmless. It is not, if the gaps
+are still encoded as `0.000 0.000 0.000`, because the average destroys the evidence: the mean of
+two real coordinates and one zero triplet is a perfectly finite point, and no later gap check will
+flag it. Most pipelines repair at the end, which is exactly too late.
 
 The bias is clean and multiplicative, because markers on one segment move together. With `n`
-markers of which `k` are dead, the average moves at `(n - k) / n` of the true amplitude -- one
-dead marker of three is exactly two thirds, so a third of the motion disappears. Partial gaps
+markers of which `k` are dead, the average moves at `(n - k) / n` of the true amplitude, so one
+dead marker of three is exactly two thirds and a third of the motion disappears. Partial gaps
 push the other way: each gap frame drags the average half a metre toward the origin and back,
 which *inflates* the measure.
 
 Both faces of this were live in one 86-session collection for years. 22 files had head-marker gaps,
 four had a marker never tracked at all, and correcting it moved 19 files by more than half a per
-cent -- the largest by 79 per cent. Maximum quantity of motion fell from 38.9 to 15.2 mm/s.
+cent, the largest by 79 per cent. Maximum quantity of motion fell from 38.9 to 15.2 mm/s.
 
 The reason nobody noticed: the median moved by one per cent. A robust statistic is robust to
 this too. Do not read a stable headline number as evidence that the recordings underneath it are
@@ -116,10 +116,9 @@ random walks, the best-lag correlation had a median of 0.47, exceeded 0.5 forty 
 the time and reached 0.98. `mm.xcorr_lag` differences its inputs by default; the same pairs
 then never exceed 0.16.
 
-A sharp correlation peak is not evidence. Two peak-sharpness measures were tried and both
-get it backwards — a drifting series correlates highly with itself at every nearby lag, so its
-true peak looks unremarkable, while white noise gives a flat curve whose maximum looks
-strikingly sharp.
+A sharp correlation peak is not evidence. Two peak-sharpness measures were tried and both get it
+backwards. A drifting series correlates highly with itself at every nearby lag, so its true peak
+looks unremarkable, while white noise gives a flat curve whose maximum looks strikingly sharp.
 
 ## Binning
 
@@ -129,19 +128,19 @@ fourteenfold. `QomResult.binned` marks it `partial`, and marks the filter-contam
 
 ## Statistics that return an impossible value
 
-A wrong number that is out of range is the lucky case, because it can be spotted. Two of these were
-found in this package in August 2026, and both had been believed for months.
+A wrong number that is out of range is the lucky case, because it can be spotted. Two of these
+turned up in the package in August 2026, and both had been believed for months.
 
 `axial_rayleigh` returned NEGATIVE p-values before 0.13.0. It used Zar's small-Z series, which is a
-first-order correction valid for small `Z` and goes negative once `Z² − 2Z` exceeds `4n` — that is,
-whenever the axis is strongly preferred, which is exactly the case the test exists to detect. It had
-reached published output: a report printed a negative probability for every one of six championship
-editions. Fixed by taking the p-value from `circular.rayleigh`, so there is one Rayleigh
-approximation in the package rather than two.
+first-order correction valid for small `Z` and goes negative once `Z² − 2Z` exceeds `4n`, which is
+to say whenever the axis is strongly preferred, and that is exactly the case the test exists to
+detect. It had reached published output, since a report printed a negative probability for every one
+of six championship editions. We fixed it by taking the p-value from `circular.rayleigh`, so that
+the package carries one Rayleigh approximation rather than two.
 
 The general form: an approximation with a stated validity range will not tell you when you have left
 it. If a formula was derived for small values and you are applying it to large ones, check the
-output against its own definition — a probability outside [0, 1] is the visible tip of that.
+output against its own definition, since a probability outside [0, 1] is the visible tip of that.
 
 ## A spectral peak on a red spectrum
 
@@ -152,13 +151,13 @@ A periodogram of belt or body motion is red: power falls with frequency. A breat
 sits on a much larger downward slope, and the maximum of a decreasing function over an interval is
 its left endpoint. Measured against sixteen thoracic belts, the spectral version returned a median
 7.5 breaths per minute against the belts' own timing of 16.8, and ranked participants at Spearman
-−0.32 — worse than useless, since it carried no information about who breathed faster.
+−0.32, which is worse than useless, since it carried no information about who breathed faster.
 
-Four repairs were measured and all four rejected: raising the band floor to 0.20 Hz, band-passing
+We measured four repairs and rejected all four: raising the band floor to 0.20 Hz, band-passing
 before the periodogram, taking the most prominent local maximum instead of the global one, and
-dividing out a fitted power law. The second is worth remembering on its own — band-passing cannot
-help, because the maximum inside a band is unaffected by filtering inside that same band. People
-propose it anyway.
+dividing out a fitted power law. The second is worth remembering on its own, since band-passing
+cannot help, because the maximum inside a band is unaffected by filtering inside that same band.
+People propose it anyway.
 
 Two symptoms to recognise: values landing exactly on the band's lower edge, and a rank correlation
 near zero against any independent measure of the same thing. `cardiac_peak` does not have this
@@ -170,14 +169,14 @@ problem, because its band sits above the slope and the ballistocardiac impulse i
 units they agree with each other and with the textbook to 2e-16.
 
 Feeding radians to the degrees function does not raise. It converts already-small numbers a second
-time, collapsing every angle towards zero, and `R` runs towards 1 — which reads as an extremely
+time, collapsing every angle towards zero, and `R` runs towards 1, which reads as an extremely
 concentrated axis. That was reported for months as the two functions disagreeing about the method.
 An implausibly high resultant length is the symptom.
 
 ## The environment is part of the result
 
-An installation was found in August 2026 with `micromotion` 0.8.2 in it, carrying
-`BAND = (0.2, 10.0)` — a band the corpus had abandoned. Anything reading `mm.BAND` there would have
+An installation turned up in August 2026 with `micromotion` 0.8.2 in it, carrying
+`BAND = (0.2, 10.0)`, a band the corpus had abandoned. Anything reading `mm.BAND` there would have
 computed at the wrong band silently, and only `mm.WIDEBAND` would have raised, because it did not
 exist yet.
 
@@ -200,7 +199,7 @@ baseline sway. A paper was dropped on the mean's answer.
 Check that a standstill recording is standstill throughout. Exports get trimmed by hand, or
 not at all, and what survives at the edges is people walking into position and settling. Of 1464
 recordings in one corpus, 680 move at more than twice their settled level at an edge, and one
-ends at 1608 mm/s against a settled 3.06 — walking. A whole-recording median hides it completely.
+ends at 1608 mm/s against a settled 3.06, which is walking. A whole-recording median hides it completely.
 `mm.validate.edge_motion` finds them and `mm.validate.settling_time` says how much to trim.
 
 A fixed trim is a guess. One collection trims twelve seconds for a synchronisation clap. The
@@ -213,8 +212,8 @@ settled level is still nothing. Two flags in one corpus are 2x on 0.1 mm/s.
 
 C3D stops at 65 535 frames. The count is a 16-bit field, so a conversion through C3D
 truncates at 327.7 s of a 360 s recording and says nothing. Seven sessions were nearly deposited
-that way, complete-looking, missing their last thirty-two seconds. Prefer a direct export, and
-treat a frame count of exactly 65 535 or 65 536 as a bug rather than a coincidence —
+that way, complete-looking and missing their last thirty-two seconds. Prefer a direct export, and
+treat a frame count of exactly 65 535 or 65 536 as a bug rather than a coincidence, which is what
 `mm.validate.frame_count` does.
 
 ## Comparisons that look fine and are not
@@ -261,19 +260,19 @@ sits at 2.00 at 0.3 Hz and 2.07 at 0.2, which is flat enough to be safe.
 ## Coordinate frames
 
 The vertical axis is not always Z, and the system does not tell you which. OptiTrack's Motive
-defaults to Y-up, Qualisys to Z-up — but Motive is configurable, and in this corpus the *same*
+defaults to Y-up and Qualisys to Z-up, but Motive is configurable, and in this corpus the *same*
 OptiTrack produced Y-up files at one championship and Z-up at another two years later. The frame is
 a property of how the rig was configured that day. Check the data: a standing head marker sits at
 about 1.5–1.9 in whatever unit is in force, on whichever axis is vertical.
 
 A Y/Z swap is not a rotation. Swapping two axes is a *reflection*: it mirrors the horizontal
-plane, so every sway direction reverses sign and every rotational statistic inverts — while every
+plane, so every sway direction reverses sign and every rotational statistic inverts, while every
 magnitude, speed, range and quantity of motion stays exactly as it was and gives no hint at all.
 Use `X -> X, Y -> -Z_old, Z -> Y_old`, which preserves handedness.
 
 The check is that QoM must not move. Quantity of motion is the magnitude of a 3-D speed, so it
 is invariant under rotation: it must come out unchanged to floating-point precision. That one test
-separates a rotation from a reflection, from a naive swap, and from a unit error — all of which
+separates a rotation from a reflection, from a naive swap, and from a unit error, all of which
 otherwise produce data that looks entirely reasonable.
 
 ## Fixing data at source breaks everything that compensated for it
@@ -282,8 +281,8 @@ If a dataset has a known wrinkle, the wrinkle gets worked around downstream, and
 are invisible until you fix the data. One edition's Y-up frame had been compensated in ten
 separate analysis scripts through a `VERT={"2019": 1}` mapping, and in the toolbox itself through a
 `Y_UP_COLLECTIONS` constant. Rotating the files without finding all eleven would have converted
-eleven correct analyses into eleven wrong ones — silently, since the compensation and the fix cancel
-to something plausible either way.
+eleven correct analyses into eleven wrong ones, and silently at that, since the compensation and
+the fix cancel to something plausible either way.
 
 Grep for the compensation before changing the data, and empty it in the same commit. Then find
 a value that must be identical before and after and check it: here, one edition's row in a
@@ -294,11 +293,11 @@ demographics table was byte-identical across the change, which only holds if bot
 Several of this project's longest-lived bugs were a glob that matched nothing:
 
 - a balance-board script globbed `*.tsv` after the files were renamed `.txt`, and produced an empty
-  analysis rather than a failure — for weeks, while its old output was still being cited;
+  analysis rather than a failure, for weeks, while its old output was still being cited;
 - two championship scripts globbed `*.csv` for an edition re-exported to `.tsv`, and dropped that
   whole edition from a cross-edition comparison without a word;
 - a Sverm figure globbed a folder that had been reorganised into subfolders, and failed with an
-  `IndexError` deep in the plotting — which looks like a bug in the figure, not a missing path.
+  `IndexError` deep in the plotting, which looks like a bug in the figure and not a missing path.
 
 Raise on an empty file list. `if not files: raise SystemExit(...)` costs one line and turns a silent
 wrong answer into a stack trace.
@@ -310,16 +309,16 @@ other, and it lands in the same table as the people. In one edition 16 of 132 "r
 tripod; they drag the mean QoM down 12 per cent while barely moving the median, which is exactly the
 pattern that survives a sanity check.
 
-They are also useful: a static marker measures the noise floor. Two independent sites here agree it
-is about 0.12 mm/s, roughly 42x below the human signal — so anything below ~0.25 mm/s in an
+They are also useful, since a static marker measures the noise floor. Two independent sites here
+agree it is about 0.12 mm/s, roughly 42x below the human signal, so anything below ~0.25 mm/s in an
 optical standstill recording is instrumentation rather than a person.
 
 ## A report and the file it was generated from can disagree
 
 A written report is a snapshot; the stats file beside it is regenerated. They drift. One report here
-said N = 637 where its own stats file said 639, because the report was three weeks older — and the
-report was the version quoted into a book chapter. Neither file is wrong on its face; only the pair
-is.
+said N = 637 where its own stats file said 639, because the report was three weeks older, and the
+report was the version quoted into a book chapter. Neither file is wrong on its face, and only the
+pair is.
 
 Say in the report which file is authoritative, and re-run before citing. Better, have the report
 generated by the same script that writes the numbers.
@@ -337,13 +336,14 @@ plot never triggers a rebuild.
 
 ## Reliability can certify an artefact
 
-A jerk value computed on a 100 Hz grid over a 15 Hz sensor scored 0.983 on split-half
-reliability — first half of a recording against the second — the second highest of any collection
-in the corpus, and it was read as proof the measure was not amplified noise.
+A jerk value computed on a 100 Hz grid over a 15 Hz sensor scored 0.983 on split-half reliability,
+first half of a recording against the second. That was the second highest of any collection in the
+corpus, and it was read as proof the measure was not amplified noise.
 
 It was the reliability of the upsampling. Interpolation is deterministic, so its artefacts repeat
 perfectly between the halves of a recording. The honest value, from a channel that could carry the
-band, was 0.909 — *lower*. A deterministic artefact is the most stable thing in any pipeline.
+band, was 0.909, which is *lower*. A deterministic artefact is the most stable thing in any
+pipeline.
 
 Reliability tells you a measure is stable, not that it measures the thing you named it after. An
 odd-against-even-windows statistic *within* a recording does not share the failure mode, because
@@ -352,7 +352,7 @@ interpolation kinks contribute equally to both halves.
 ## A verdict written as a constant string
 
 One script printed `(flat -> NO habituation)` and titled its figure `FLAT ... (no habituation)` as
-literal text, whatever the statistics came out as. They came out r = −0.114, p = 0.038 — and the
+literal text, whatever the statistics came out as. They came out r = −0.114, p = 0.038, and the
 same number was cited elsewhere in the same project as evidence *for* the effect. Both files were
 right about the arithmetic, and the contradiction was invisible because re-running the script could
 never change the sentence.
@@ -363,7 +363,7 @@ not a result.
 ## A deliverability gate in only one place is not a gate
 
 A scan computed a wideband jerk for every recording whether or not its rate could carry the band,
-leaving the check to the consumer. The obvious consumer filter — "the value is not null" —
+leaving the check to the consumer. The obvious consumer filter, "the value is not null",
 readmitted every recording the gate was meant to exclude, because the scan had produced a number
 for all of them.
 
@@ -377,8 +377,8 @@ applied it to every file. The 100 Hz half was scaled by 20 instead of 100 and ba
 wrong frequencies, so it read about five times too still.
 
 The consequence was not a wrong number, it was a *finding*. The mis-scaled batch had both lower
-apparent motion and shorter inter-person spacing, so a proximity hypothesis — do people standing
-closer together stand stiller — came out at Spearman +0.382, p = 0.0009. Within each batch
+apparent motion and shorter inter-person spacing, so a proximity hypothesis, asking whether people
+standing closer together stand stiller, came out at Spearman +0.382, p = 0.0009. Within each batch
 separately the correlation was non-significant and of opposite sign. It was a line drawn
 between two clusters. Corrected, the effect is +0.144, p = 0.25.
 

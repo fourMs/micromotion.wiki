@@ -1,5 +1,5 @@
 Worked examples for questions that come up repeatedly. Each is a starting point rather than a
-finished analysis — check [Traps](Traps) before trusting any of them on your own data.
+finished analysis, so check [Traps](Traps) before trusting any of them on your own data.
 
 ## Quantity of motion for every marker in a file
 
@@ -85,7 +85,7 @@ dy.surrogate_test(speed, dy.trev, n=99)
 ```
 
 The surrogate test asks whether the series differs from a linear Gaussian process with the
-same spectrum and distribution. Use at least 99 surrogates for anything reportable — 25 gives
+same spectrum and distribution. Use at least 99 surrogates for anything reportable, since 25 gives
 a p value that cannot go below 0.038.
 
 ## Checking a dataset before you use it
@@ -104,8 +104,8 @@ validate.raise_on_error(findings)  # stop rather than build on an error
 ```
 
 Run this over a whole corpus before computing anything from it. On one collection of 172 files it
-found fourteen marker series whose gaps were encoded as coordinate triplets of zeros — one of them
-41 per cent of the recording — in data that had been in use for years.
+found fourteen marker series whose gaps were encoded as coordinate triplets of zeros, one of them
+covering 41 per cent of the recording, in data that had been in use for years.
 
 ## Is the recording actually stationary throughout?
 
@@ -128,12 +128,12 @@ null   = mm.sliding_null(series, fs)                  # the same statistic at ev
 p = (null >= ratio.mean()).mean()
 ```
 
-Compare against `sliding_null`, not against 0.5 — see [Traps](Traps) for why testing a group
+Compare against `sliding_null`, not against 0.5. See [Traps](Traps) for why testing a group
 stilling statistic against a half finds an effect in any recording whatsoever.
 
 ## Reading a phone log that has a synchronisation clap in it
 
-The clap is a timing marker, not movement, and it is enormous relative to what follows — on one
+The clap is a timing marker, not movement, and it is enormous relative to what follows. On one
 StillStanding365 day it reaches 10.29 m/s² against a body maximum of 0.155, 66x the signal.
 Left in it sets the y-axis of any plot, dominates any spectrum, and feeds a peak detector a
 transient that is not a breath.
@@ -145,9 +145,9 @@ import micromotion as mm
 rec = mm.read_phone("221.tsv", trim_start_s=35, trim_end_s=0)
 ```
 
-35 s is the measured settling time for this corpus, not a guess: both posture and heart rate are
-still moving before then. Using 12 s — as an earlier pipeline did — leaves enough settling in to
-hide a real year-long trend behind it.
+35 s is the measured settling time for this corpus rather than a guess, since both posture and
+heart rate are still moving before then. Using 12 s, as an earlier pipeline of ours did, leaves
+enough settling in to hide a real year-long trend behind it.
 
 ## Checking that a coordinate rotation was correct
 
@@ -161,8 +161,8 @@ rotated[:, 2::3] =  data[:, 1::3]     # Z_new =  Y_old
 assert abs(qom(rotated) - before) / before < 1e-12
 ```
 
-If it moves at all, the transform is not a rotation — most likely an axis swap, which is a
-reflection and reverses every sway direction while leaving magnitudes untouched.
+If it moves at all, the transform is not a rotation, and the usual culprit is an axis swap, which
+is a reflection and reverses every sway direction while leaving magnitudes untouched.
 
 ## Working with audio you cannot redistribute
 
@@ -174,6 +174,6 @@ This matters beyond compliance. A figure drawn from the audio can only show the 
 publish, so half its panels vanish; a figure drawn from deposited features shows all of them and
 reproduces from the public record alone.
 
-Choose the feature for the question. Tempo alone did not separate six stimuli here — three sat at
-120 bpm and two at 140 — while the harmonic fraction split them cleanly, from 0.002 for a metronome
-to 0.78 for the music tracks.
+Choose the feature for the question. Tempo alone did not separate six stimuli here, since three
+sat at 120 bpm and two at 140, while the harmonic fraction split them cleanly, from 0.002 for a
+metronome to 0.78 for the music tracks.

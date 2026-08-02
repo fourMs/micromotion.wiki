@@ -2,17 +2,17 @@ Practical notes for people using micromotion: things that are useful to know but
 independently of a release, and things too specific or too opinionated for the reference
 documentation.
 
-The reference documentation — installation, the API, and an explanation of every method with its
-citation — lives at
+The reference documentation, which covers installation, the API, and an explanation of every
+method with its citation, lives at
 [fourms.github.io/micromotion](https://fourms.github.io/micromotion/). Start there if you are
 new. Come here when something has gone wrong, or when you want to know why a default is what it is.
 
 ## Pages
 
-- [Traps](Traps) — mistakes that have been made in real analyses, and how to avoid them. Most
+- [Traps](Traps)—mistakes that have been made in real analyses, and how to avoid them. Most
   produce a plausible number rather than an error, which is what makes them worth listing.
-- [Recipes](Recipes) — worked examples for questions that come up repeatedly.
-- [Design decisions](Open-questions) — where a default came from, what is still unsettled, and
+- [Recipes](Recipes)—worked examples for questions that come up repeatedly.
+- [Design decisions](Open-questions)—where a default came from, what is still unsettled, and
   where this package deliberately disagrees with another.
 
 ## The one-paragraph summary
@@ -27,7 +27,7 @@ the sampling rate can deliver it. Compute it with `mm.qom(data, fs, kind=...)`. 
 dispatches on content rather than on the file extension. Validate before you trust:
 `mm.validate.validate_series(...)`. Compare across datasets only after
 `mm.to_rate(x, fs, mm.HARMONISED_RATE)`, and only within a matching body placement and a matching
-task instruction — those two constrain comparability far more than any filter choice does.
+task instruction, since those two constrain comparability far more than any filter choice does.
 
 ## Two things that surprise most new users
 
@@ -38,20 +38,20 @@ care rescues a comparison across them.
 
 Placement changes what the number is about. A head marker and a chest-worn sensor on the same
 person correlate at about 0.06. Two units on the same skull correlate at 0.93. A body-worn
-accelerometer additionally cannot separate leaning from moving without a gyroscope — measured
+accelerometer additionally cannot separate leaning from moving without a gyroscope, and measured
 against one, tilt inflated the figure by 1.56×.
 
 ## Version
 
 `pip install micromotion`. The current version is the one on
-[PyPI](https://pypi.org/project/micromotion/) and in the repository's `pyproject.toml` — this page
-deliberately does not name it, because it said 0.7.0 for five releases after 0.7.0.
+[PyPI](https://pypi.org/project/micromotion/) and in the repository's `pyproject.toml`. We
+deliberately do not name it on this page, because it said 0.7.0 for five releases after 0.7.0.
 
 ## Contributing
 
 Issues and pull requests at [fourMs/micromotion](https://github.com/fourMs/micromotion). If you
 find a case where a default here gives a misleading answer, that is the most useful kind of issue
-to file — most of the defaults exist because someone hit exactly that.
+to file, since most of the defaults exist because someone hit exactly that.
 
 ## The other fourMs toolboxes
 
