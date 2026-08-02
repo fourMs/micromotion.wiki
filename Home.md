@@ -17,6 +17,10 @@ new. Come here when something has gone wrong, or when you want to know why a def
 
 ## The one-paragraph summary
 
+Since 0.13.0 the package also carries two things that are not measurements: `feature_vector`, the
+canonical eleven descriptors per recording, and `equivalence`, for stating that an effect is absent
+rather than failing to show it is present. Both have pages in the reference documentation.
+
 Quantity of motion is the average speed of a body part, band-limited to 0.2–5 Hz (`mm.BAND`),
 in millimetres per second. Jerk and other high derivatives use `mm.WIDEBAND`, 0.2–10 Hz, wherever
 the sampling rate can deliver it. Compute it with `mm.qom(data, fs, kind=...)`. Read files with `mm.read(path)`, which

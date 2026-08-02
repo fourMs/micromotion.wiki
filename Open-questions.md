@@ -141,6 +141,44 @@ resolutions:
 Option 2 fits the stated architecture. Until it is decided, state which package produced
 any number you report.
 
+## What should happen to `respiratory_peak`
+
+Settled for now and not settled in principle. As of 0.13.0 it no longer computes a spectral peak at
+all — it returns `detect_breaths`' rate in Hz, because every spectral variant tried was measurably
+worse than useless on real belts. The signature is unchanged, so existing calls keep working and
+`window_s` is accepted and ignored.
+
+The open question is whether a function named `respiratory_peak` should exist when it is not a peak
+finder. Two defensible positions. Keep it, because the name describes what the caller wants — the
+dominant respiratory frequency — and not the method, and callers should not have to care. Or remove
+it and let people call `detect_breaths` directly, on the grounds that a name promising a spectral
+peak while doing something else is exactly the kind of quiet mismatch this package tries to avoid.
+
+Nothing in the corpus calls it, so either is cheap today and neither is cheap in a year.
+
+## The feature vector is a commitment, not just a convenience
+
+`feature_vector` fixes eleven descriptors and their names. That is the point — two analyses that
+reduce a recording differently cannot be compared — but it means the set is now something other
+people's results depend on, and adding or removing one is a breaking change in practice even if not
+in the type signature.
+
+Three things are deliberately absent and might belong: DFA, sample entropy, and a respiratory
+fraction. Each was left out because it needs a parameter choice the caller should be making
+consciously, and a feature vector that silently embeds four such choices is a worse foundation than
+one that leaves them to the analysis. Revisit if the ML work makes them routine.
+
+## Bounds for equivalence testing are not the package's to choose
+
+`micromotion.equivalence` takes a bound in the data's own units and offers no default, which will
+look unhelpful the first time someone uses it. That is intentional: "no effect" is not testable and
+the whole content of the claim is in the bound. A package-supplied default would become the
+convention by accident, and it would be a convention about what matters in a research question,
+which is not a thing a measurement library knows.
+
+If a convention does emerge in this corpus — half a millimetre per second for quantity of motion,
+say — it belongs in the corpus's own documentation and not in this package.
+
 ## Deposited datasets keep their own copies of these functions
 
 `micromotion` is on PyPI, but research datasets deposited alongside this work still
