@@ -17,7 +17,10 @@ new. Come here when something has gone wrong, or when you want to know why a def
 
 ## The one-paragraph summary
 
-Since 0.13.0 the package also carries two things that are not measurements: `feature_vector`, the
+Since 0.15.0 `read_phone` returns the phone's accelerometer rather than its fused channel, which
+is a breaking change and a correctness fix; `channel_rate` measures how often a channel actually
+advances, as opposed to how often the file has a row for it. Since 0.13.0 the package also
+carries two things that are not measurements: `feature_vector`, the
 canonical eleven descriptors per recording, and `equivalence`, for stating that an effect is absent
 rather than failing to show it is present. Both have pages in the reference documentation.
 

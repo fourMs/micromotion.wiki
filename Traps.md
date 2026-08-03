@@ -46,13 +46,37 @@ A row rate is not a sensor rate, and a grid is neither. One phone logger writes 
 over a 50 Hz accelerometer, with 89 per cent of rows duplicated. Resample that to a uniform 100 Hz file and
 nothing downstream can tell it is an upsample. Carry the measured sensor rate as its own column.
 
-A fused channel runs at the speed of its slowest input. That logger's deposited motion channel
-is linear acceleration, derived by fusing accelerometer, gyroscope and magnetometer. The
-accelerometer runs at 50 Hz, the gyroscope at 15, and the fused channel at 15. The ceiling is a
-property of the channel recorded, not of the hardware, and the same instrument has a raw channel
-three times faster underneath it. Which channel is right depends on the measure: the raw one
-carries gravity, so a lean inflates band-limited *speed* about fourfold but inflates *jerk* only
-about 1.5×, because tilt is low-frequency and jerk is high-frequency.
+A fused channel runs at the speed of its slowest input. That logger's motion channel is linear
+acceleration, derived by fusing accelerometer, gyroscope and magnetometer. The accelerometer runs
+at 50 Hz, the gyroscope at 15, and the fused channel at 15. The ceiling is a property of the
+channel recorded, not of the hardware, and the same instrument has a raw channel three times faster
+underneath it.
+
+**A fused channel's noise floor is a device fingerprint, and it will read as a calibration
+difference.** This is the sharpest version of the trap and it cost most. Below about 15 Hz the
+fusion has little signal left in a 0.2–5 Hz band, so what it reports at standstill amplitudes is
+mostly its own floor — and that floor differs between handsets. Two phones recording the same
+stillness came out 2.29× apart, which was written up as a device factor, carried a proposed
+correction of 2.11 with a sensitivity range, and was confounded with the calendar. On the raw
+accelerometer the same comparison is 0.855, pointing the other way. Three separate results in one
+project turned out to be measuring that floor: a device factor, a fourfold head-over-chest gradient
+that is really 1.12, and a pilot's 1.52 device ratio that is really 1.11.
+
+The tell is that the bias is largest where the measurement is smallest, so no single correction
+factor can work. If a device difference grows as the signal shrinks, suspect the channel before the
+hardware.
+
+Do not settle it by argument. The claim that the raw channel is tilt-contaminated and the fusion
+removes that is testable with the gyroscope that did the fusing: reconstruct the tilt-induced
+acceleration from the measured angular rate and see whether removing it moves the raw channel
+toward the fused one. On one chest recording it accounted for 6 per cent of the raw channel's
+band-limited content and removing it moved nothing. On the head of the same body it accounted for a
+third. Measure it per placement.
+
+Which channel is right still depends on the measure: the raw one carries gravity, so a lean
+inflates band-limited *speed* about fourfold but inflates *jerk* only about 1.5×, because tilt is
+low-frequency and jerk is high-frequency. `mm.read_phone` returns the accelerometer from 0.15.0;
+before that it returned the fused channel silently.
 
 Never upsample. An analysis that upsampled 20 Hz data to 25 Hz produced multifractal
 widths up to 6.6 where the plausible range is about 1. Nothing failed. `mm.to_rate` raises
@@ -110,6 +134,18 @@ this too. Do not read a stable headline number as evidence that the recordings u
 sound. `mm.validate.marker_average(markers)` checks a marker set before you combine it.
 
 ## Alignment
+
+An offset derived from a noisy channel is a noisy offset, and it propagates into everything
+downstream. Two instruments on one body were aligned by cross-correlating their cardiac curves,
+which gave 126 s. Computed instead from the accelerometer the answer is 134 s, and at 126 s the two
+sensors' motion appeared uncorrelated — a result that was written up as "these placements measure
+unrelated things". At 134 s they correlate at 0.63. Check an offset with a second, independent
+signal before building an argument on what it shows.
+
+A documented clap time is only ground truth for the pair of clocks it was measured in. The 126 s
+above was in the *camera's* timeline, and a report claimed it confirmed the derived figure "to the
+second". The camera and the other instrument were started independently and only one recorded its
+absolute start, so the two numbers were never comparable and the agreement was a coincidence.
 
 Never cross-correlate two drifting signals directly. Over 200 pairs of *independent*
 random walks, the best-lag correlation had a median of 0.47, exceeded 0.5 forty per cent of

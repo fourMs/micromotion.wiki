@@ -143,7 +143,15 @@ import micromotion as mm
 
 # trim the settling window from the start only, keeping the tail
 rec = mm.read_phone("221.tsv", trim_start_s=35, trim_end_s=0)
+
+rec.meta["channel"]         # "accel" -- gF*, the accelerometer, converted to m/s^2
+rec.meta["channel_rates"]   # each sensor's own rate, which is not the rate of the file's rows
 ```
+
+From 0.15.0 this returns the accelerometer. Before that it returned the fused `ax/ay/az` silently,
+which advances at the gyroscope's ~15 Hz and whose noise floor differs between handsets. Pass
+`channel="fused"` if you specifically want the fusion's tilt correction, and see
+[Traps](Traps) first.
 
 35 s is the measured settling time for this corpus rather than a guess, since both posture and
 heart rate are still moving before then. Using 12 s, as an earlier pipeline of ours did, leaves
