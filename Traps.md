@@ -579,3 +579,58 @@ the end.
 Check a summary against the file it claims to describe, not against itself. And for anything long
 enough to be interrupted, persist after each unit and resume from what is there — a job that keeps
 hours of results only in memory is not resumable, whatever it says about itself.
+
+## A check that reads the first line of a file has not read the file
+
+An audit whose job was to stop internal working paths shipping inside archival records read one line
+of each table, on the sound reasoning that a column of free text can contain anything and reading
+all of it finds the corpus rather than the defect. What the reasoning missed is that a table can
+open with a `#` comment block, so its prose starts on line 2. Twenty-seven deposited tables named an
+internal folder inside such a block, and the audit had reported them clean every time it ran.
+
+A second check on the same tree had the same blind spot in the same kind of file, found the same
+day: it took a preamble line as the header row and filed the comment text as a defined term, so a
+dictionary with a preamble documented nothing at all.
+
+When a check reads part of a file, write down which part and why, then ask whether the file has a
+shape that puts the interesting content outside it. Header, preamble and body are three things, and
+a format that allows a preamble will eventually have one.
+
+## A lookup that matches nothing looks exactly like a lookup with nothing to find
+
+A table of measured analysis windows was keyed on `(record, file, subject)`. The reader that
+consumed it changed what it put in `file` — one row per session became thirteen rows per session,
+each with a segment suffix — and every key stopped matching. Nothing failed. A window that does not
+match is simply not applied, so the file sat there looking current while none of the 160 rows
+received the trim it described.
+
+The mirror image arrived by the same route: a record added to the reader after the windows were
+built had no windows at all, while everything beside it did. That asymmetry sat inside a headline
+comparison, with one side trimmed and the other not.
+
+Neither is visible from either file alone, and both are one line to detect: count how many rows
+actually joined. A join that silently drops to zero is the most expensive kind of silence, because
+the output stays plausible.
+
+## A definition copied for good reasons is still a fork
+
+An archival record must run for someone who has only that folder, so it may not import the toolbox
+that defines the measurement; the band-pass, the derivative and the gap handling are written out
+inside the record. That is the right call and it creates a fork that nothing keeps in step.
+
+The failure is quiet in both directions. Change a constant in the toolbox and the copies go on
+computing the old definition; each record's own check imports its own generator, so the record stays
+internally consistent while drifting away from the corpus it belongs to. Nothing fails, and neither
+side can see it.
+
+Compare the two numerically rather than textually, on signals with content outside the band, and
+make a copy that contributes no comparison a failure rather than a pass. Writing that check found
+three things nobody had written down: two records filter along the last axis rather than the first
+and cannot take a 2-D array at all; one takes acceleration in m/s² where the others take g; and one
+integrates with the trapezoid rule where the others use the rectangle, a systematic fraction of a
+per cent apart. All three are legitimate. None was recorded anywhere.
+
+Watch for constants that are inert at the rates you test. A Nyquist margin does nothing when the
+band ceiling sits far below Nyquist, so drift in it is invisible at every rate the corpus uses, and
+the comparison has to be run where the definitions actually differ rather than only where the data
+happens to live.

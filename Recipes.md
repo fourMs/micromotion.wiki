@@ -185,3 +185,53 @@ reproduces from the public record alone.
 Choose the feature for the question. Tempo alone did not separate six stimuli here, since three
 sat at 120 bpm and two at 140, while the harmonic fraction split them cleanly, from 0.002 for a
 metronome to 0.78 for the music tracks.
+
+## Checking that a copy of a definition still matches this package
+
+You need this when a measurement is reimplemented somewhere that cannot import `micromotion` — an
+archival record that must run standalone, a collaborator's MATLAB, a notebook frozen with a paper.
+The copy is a fork, and the failure mode is that it goes on computing the definition this package
+used to have.
+
+Compare numerically, not by reading. Two implementations can differ in every line and agree to the
+last bit, and can match line for line and disagree because a default moved underneath one of them.
+
+```python
+import numpy as np
+import micromotion as mm
+
+fs, n = 100.0, 12000
+rng = np.random.default_rng(0)
+t = np.arange(n) / fs
+# content inside the band, below it and above it: two filters that differ only at the edges look
+# identical on a signal that has nothing at the edges
+x = np.column_stack([
+    np.sin(2 * np.pi * f * t) + 0.3 * np.sin(2 * np.pi * 8.0 * t) + 0.05 * rng.standard_normal(n)
+    for f in (0.05, 0.7, 3.1)
+]) * 10.0
+
+theirs = their_bandpass(x, fs)              # the copy under test
+ours = mm.bandpass(x, fs)
+worst = np.abs(theirs - ours).max() / np.abs(ours).max()
+print(f"worst disagreement {worst:.2e}")    # anything above ~1e-9 in one process is real
+```
+
+Three things to get right, each of which has hidden a real difference:
+
+**Exercise the constants where they bite.** `NYQUIST_MARGIN` does nothing when the band ceiling sits
+far below Nyquist, so at 100 or 200 Hz a drifted margin is invisible. Add a rate where the ceiling
+approaches Nyquist — near 10 Hz for a 5 Hz ceiling — even if no recording uses it. You are comparing
+definitions, not data.
+
+**Find the unit rather than assuming it.** A copy taking m/s² where you pass g disagrees by a factor
+of 9.8, which reads as catastrophic drift and is nothing of the kind. Try both and report which one
+matched.
+
+**Report the quadrature rule rather than enforcing one.** `velocity_from_acceleration` takes
+`integrate="rectangle"` or `"trapezoid"` because both are in use and they differ systematically by a
+fraction of a per cent. A copy that matches the other rule has not drifted; it has made the other
+choice, and what you want recorded is which.
+
+And if a copy yields no comparison at all — because it spells the function differently, say — treat
+that as a failure. A check that silently covers nothing reports agreement just as loudly as one that
+covers everything.
