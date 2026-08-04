@@ -27,8 +27,16 @@ Settled: 0.2–5 Hz (`mm.BAND`), with `mm.WIDEBAND` at 0.2–10 Hz for jerk wher
 We moved the ceiling from 10 Hz to 5 Hz on 2026-07-31, and the reason is deliverability rather than
 preference: a 10 Hz ceiling sits *exactly* on Nyquist for a 20 Hz collection, and above Nyquist for a
 phone whose fused motion channel updates at 15 Hz. A band the data cannot deliver is a defect that
-returns a plausible number. Quantity of motion moves by at most 2.3 per cent; jerk moves far more,
-which is why it keeps the wider band and is null wherever the rate cannot reach it.
+returns a plausible number. Jerk moves far more than speed does, which is why it keeps the wider
+band and is null wherever the rate cannot reach it.
+
+Quantity of motion moves by a median of 1.3 per cent, measured on 2026-08-04 across 466
+person-recordings. This line used to say "at most 2.3 per cent" and that was wrong in a way worth
+keeping as an example: 19 per cent of recordings exceed 2.3 and the largest exceeds it fourfold, at
+9.1. The figure had been a median written down as a maximum, and the tell was available before
+anyone measured — a claimed bound that happens to equal a measured median is a median. It is
+largest on the optical championships, where 100 to 200 Hz markers genuinely resolve the octave
+between 5 and 10 Hz. Rankings are unaffected; quoted levels from before 2026-07-31 are not.
 
 A caution, since we got the first version of this decision wrong. The argument for keeping 10 Hz
 was that jerk needs it, supported by a table comparing jerk at 5 Hz against jerk at 10 Hz for every

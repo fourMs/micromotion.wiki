@@ -244,6 +244,27 @@ measurement says twenty-five at the median and thirty-five at the ninetieth perc
 A ratio test needs an absolute floor. On a near-motionless reference marker, twice the
 settled level is still nothing. Two flags in one corpus are 2x on 0.1 mm/s.
 
+A record's title tells you which paper it was filed under, not what is in it. One published
+dataset is titled after a methods paper comparing two motion-capture systems, and its description
+calls it technical comparison data. What it actually holds is the primary data of a dance
+experiment: three takes of nine to ten people, one head marker each, at 200 Hz, plus twenty
+inertial units recording continuously for two hours. The methods paper says as much in passing,
+that the experimental results "will be published elsewhere", and elsewhere is two other papers
+that the record does not cite. Even the people who deposited it remembered it as a bench test of
+sensors, because that is what its heading says.
+
+The motion settles it in minutes, and the tests generalise to any record whose framing you doubt.
+Sustained speed against the instrument's own noise floor separates a body from an object: these
+markers hold 175 to 470 mm/s for ten minutes where a static marker at that rate reads 2.5 on the
+same unfiltered measure. Pairwise separation separates several bodies from one rigid object being
+moved: these sit 0.7 to 3.8 m apart with the spacing varying by 10 to 31 per cent, where a rig
+holds its spacing. And a shared spectral peak separates people responding to a common stimulus
+from anything else: 26 of 29 marker-takes peak at 123 to 126 BPM in vertical motion, which is a
+dance track, and ten separated points cannot share a tempo by accident.
+
+Do this before quoting a record's contents from its title, and especially before writing that
+description into something citable.
+
 ## Conversions that lose data silently
 
 C3D stops at 65 535 frames. The count is a 16-bit field, so a conversion through C3D
@@ -426,3 +447,85 @@ subgroups, suspect Simpson's paradox before celebrating.
 `pyproject.toml` and `__init__.py` both carry it, and a release that bumps one and not the other
 ships a package reporting the previous version. Anything recording "produced with micromotion X"
 then records the wrong X. Assert they agree in a test.
+
+## A checker that has never failed is not evidence
+
+Four separate checks in this project passed for weeks while measuring nothing useful, and all four
+were found the same way: by feeding them the exact input they were built to reject.
+
+- A book-evidence audit reported zero unmatched claims out of 189. Every claim is stated at one to
+  three significant figures and the evidence base is megabytes of tables, so everything matched by
+  chance. Measured properly, invented numbers of the same shape matched 100 per cent of the time.
+- A record's self-check had a step headed "do the derived tables follow from the raw data?" that
+  checked row counts and segment overlaps. It answered a different question under the right
+  heading, and two records sat on a superseded filter band for four days with it passing.
+- A reproduction check imported a generator and then band-passed with the band written out as
+  literals, so it held its own copy of the constant. Change the band in the generator and the check
+  recomputed the old numbers, matched the stored table, and reported success. It caught a corrupted
+  value and a missing file, so it was not obviously broken.
+- A cross-check against a spreadsheet asked for two columns the spreadsheet had not carried since it
+  was restructured. It raised whenever the drive was attached and returned empty whenever it was
+  not, so it had only ever been quiet when there was nothing to check.
+
+Before trusting a check, break the thing it watches and confirm it says so. If it shares a constant
+with the code it checks, take the constant from that code rather than copying it.
+
+## A check calibrated to one phrasing reports every other phrasing as silence
+
+The trap above is a check that never fails. This is its mirror, and it is the easier of the two to
+act on wrongly, because its output looks like a worklist rather than like nothing.
+
+A documentation checker reported 23 defects across a set of archival records, eleven of them
+records that "never state how many people were recorded". Ten of the 23 were not defects. The fact
+was in the record's opening sentence, in a form the pattern could not see. It required a digit
+before a noun, so "recordings of two people" and "four performers" were invisible; it required
+that order, so "Participants: ~58" was invisible too. A second check asked whether the task was
+stated but accepted only standstill vocabulary, so it asked equipment-validation records to
+describe a task they never had, their subjects being a marker on a stand or twenty sensors tapped
+together on a bench.
+
+The cost is not the wasted reading. It is that the obvious response, adding the missing sentence,
+writes a redundant fact into a record that already stated it while feeling like a repair.
+
+Two habits help. Before acting on a report that a fact is absent, open one flagged item and look
+for the fact; if it is there, the finding is about the checker. And whenever a pattern is widened,
+confirm it can still fail by removing the fact from a real file and watching the check flag it,
+because a pattern loosened until the report goes quiet is a pattern that matches anything.
+
+## A claimed maximum that equals a measured median is a median
+
+"The band change moves quantity of motion by at most 2.3 per cent" was the stated justification for
+marking eighteen reports as stale rather than re-running them. Measured across 466 person-recordings
+it is a median of 1.3 per cent, a ninetieth percentile of 3.2, and a maximum of 9.1 — so 19 per cent
+of recordings exceed the "bound" and the largest exceeds it fourfold.
+
+The tell was available before anyone measured. A rebuild had just reported a median of 2.31 per cent
+for one collection, which is the "bound" to three significant figures. When a claimed maximum
+coincides with a measured median, it is a median that lost its label, usually by being measured on
+one collection and then written down as though it held for all of them.
+
+State which statistic a figure is, and on what population. "At most" is a promise.
+
+## A sample taken off the front of a sorted list is a sample of the beginning
+
+A settling-time measurement capped each collection at 60 recordings with `paths[:60]` on a sorted
+list. For a year of daily recordings that is days 001 to 060 — the opening two months, on the
+handset that was replaced on day 35 — and the resulting figure was quoted as the year's settling
+time and used to justify a trim. Re-measured on an evenly spread sample it moved from 38 s to 35.
+
+The conclusion survived, which is the point: this is not a dramatic failure, it is a quiet bias that
+would have been invisible if it had been larger. Sorted lists are usually sorted by something
+meaningful — time, participant, edition — so the first N is a subgroup, not a sample. Take every
+k-th, and print the cap, because a truncation that never appears in the output reads as coverage.
+
+## A summary that counts more than the artefact holds
+
+A sweep printed a fifty-report summary while its output table held forty-seven, because the branch
+handling reports with nothing to run returned early and skipped the write. The same job had earlier
+lost every result it had produced when it was interrupted, in a script whose docstring said it was
+safe to interrupt: that was true of the work and false of the results, which were written once at
+the end.
+
+Check a summary against the file it claims to describe, not against itself. And for anything long
+enough to be interrupted, persist after each unit and resume from what is there — a job that keeps
+hours of results only in memory is not resumable, whatever it says about itself.
