@@ -370,6 +370,56 @@ They are also useful, since a static marker measures the noise floor. Two indepe
 agree it is about 0.12 mm/s, roughly 42x below the human signal, so anything below ~0.25 mm/s in an
 optical standstill recording is instrumentation rather than a person.
 
+**Excluding them by name is not enough, because the name list is never finished.** A harmonised
+layer excluded `static`, `floor`, `board` and `Corner*`, and the same corpus also uses `St01`-`St04`,
+`St1`-`St3`, `ST1`, `ST2` and `Tripod`. Eighty-four tripod recordings sat in it as participants for
+months, 37 per cent of one edition. Medians hid it exactly as described above: that edition's median
+moved from 4.05 to 4.87 mm/s when they were removed, while its mean moved from 3.12 to 4.90.
+
+Two things follow. Pair the name rule with a physical one and check them against each other: no
+human reads below about 1 mm/s in a standstill recording, the 84 markers spanned 0.024 to 0.306 and
+the 649 people spanned 2.33 to 17.71, and an order of magnitude of empty space between the two
+populations is what makes the name rule trustworthy. When they ever disagree, one of them is wrong.
+
+And notice what finds it. Every median in that project had been ignoring the tripods successfully
+for months. What exposed them was the first log-scale statistic anyone ran, which reported a ratio
+of 4.45 between two editions whose medians agreed to 20 per cent. A robust statistic is robust to
+your data defects too, which means a corpus that only ever reports medians will not discover them.
+
+## Settling times are time-to-event data, and the slow cases are the ones you drop
+
+A settling-time loop that scans for the moment a signal reaches its baseline has to do something
+when the moment never arrives. Leaving the value as NaN and taking a median of the rest is the
+obvious choice and it is biased, because the recordings that never settle are the slowest ones.
+
+Measured: 49 of 315 daily recordings never reached the criterion inside their 480 s window. The
+median of the 266 that did is 190 s; carrying the other 49 as right-censored gives a Kaplan-Meier
+median of 209 s, 9.7 per cent higher. The bias has a direction as well as a size, and it always
+points the same way.
+
+The fix is Kaplan-Meier rather than a median, and the check is that a case which had not settled by
+the end of its window still tells you the settling time exceeds the window. That is information, and
+dropping it is what produces the bias. Where two datasets have different observation lengths, the
+censoring differs too, so a ratio of two medians across them is not comparable and a model carrying
+the censoring is.
+
+## A null without a bound is not a finding
+
+Reporting that an effect was not detected says nothing about its size unless you also say what size
+you could have detected. Two cheap numbers make the difference, and neither needs new data.
+
+The smallest detectable effect is a property of the design: at 80 per cent power and alpha 0.05, a
+correlation study needs about n = 85 to detect r = 0.30, and at n = 16 nothing below about r = 0.65
+is reachable. A Bayes factor then says which hypothesis the data favours rather than only whether
+the null survived.
+
+Across seven nulls in one corpus, six were genuinely supported once computed this way and one was
+not, and the split was entirely by sample size rather than by subject: n = 696 gave BF01 = 19.9 with
+anything above r = 0.11 excluded, while n = 16 gave BF01 = 2.9 with a floor of r = 0.65. The second
+described the study and not the bodies. If several nulls are being presented together as one
+repeated finding, check that they are equally supported before letting the weakest borrow the
+strength of the strongest.
+
 ## A report and the file it was generated from can disagree
 
 A written report is a snapshot; the stats file beside it is regenerated. They drift. One report here
