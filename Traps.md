@@ -449,9 +449,16 @@ the divisor. A marker that is absent *part of the time* is not, and that is the 
 that `validate.marker_average` documents the identical bias one level up, for spatial averaging,
 and records that four recordings read 33.3 per cent low for years before anyone noticed.
 
-Until `group_qom` takes a normalisation argument, count the finite markers per frame yourself and
-correlate that against the speed series. If the correlation is not near zero, the number is partly
-about the cameras.
+Fixed in micromotion 1.0. `group_qom` now defaults to `normalize="visible"`, which excludes each
+marker at the frames where that marker was absent, and lands within 0.8 per cent of the unoccluded
+value. `normalize="worn"` performs the old computation, for reproducing a figure published before
+1.0. The number changed, so say which you used.
+
+Two things the fix had to get right, both worth knowing if you write something similar. The mask has
+to move with decimation: the default band decimates anything at 200 Hz or above, and a presence mask
+left at the input rate masks the wrong frames, which is worse than not masking. And a guard band
+around each gap, for filter ringing, turns out not to be needed: 10, 25 or 50 samples change the
+result by under one per cent.
 
 ## A docstring is documentation that ships, and nothing was checking it
 
