@@ -97,7 +97,10 @@ velocity carries energy above the stated upper edge and nothing removes it. Deco
 
 So the earlier phrasing, that the residual comes from "the differentiation and whether the result
 is band-limited a second time", was half wrong: differentiation contributes 0.05 per cent. At the
-respective defaults the gap is wider still, because `band_limited_qom` defaults to 0.3–15 Hz.
+respective defaults the gap used to be wider still, because `band_limited_qom` defaulted to
+0.3–15 Hz. Since MGT re-exports this package the two share one default, `mm.BAND` at 0.2–5 Hz, and
+the gap at defaults is now the same 5.5 per cent as the matched-band gap above. The 0.3–15 Hz
+figures in the historical table further down are left as they were written.
 
 `micromotion.qom` is the one that respects its stated band. We keep `band_limited_qom` unchanged
 so that figures computed with `musicalgestures` keep reproducing, its docstring now says so, and
