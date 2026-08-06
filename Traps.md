@@ -1,7 +1,7 @@
-Every item here is a mistake we have made in a real analysis, usually more than once. None of them
-raised an error at the time, and each produced a number that looked entirely reasonable. The
-figures are measurements from the cases concerned, given so you can judge whether the concern
-applies to your own data rather than take it on trust. The sections group the traps by cause, since
+Every item here is a mistake made in a real analysis, usually more than once. None of them raised
+an error at the time, and each produced a number that looked entirely reasonable. The figures are
+measurements from the cases concerned, given so that a reader can judge whether the concern
+applies to their own data rather than take it on trust. The sections group the traps by cause, since
 most are one cause wearing different clothes. Where a check exists for something, it is named.
 
 ## A number does not carry its units, its axes or its angles
@@ -75,7 +75,7 @@ it was 6 per cent of the raw channel's band-limited content and removing it move
 head of the same body it was a third. Which channel is right also depends on the measure, since the
 raw one carries gravity, so a lean inflates band-limited *speed* about fourfold and *jerk* only
 about 1.5×, tilt being low-frequency and jerk high-frequency. `mm.read_phone` returns the
-accelerometer from 0.15.0 and returned the fused channel silently before that.
+accelerometer by default; `channel="fused"` asks for the other.
 
 An accelerometer bundled with another sensor is specified for that sensor's purpose. The Delsys EMG
 units in a 2017 standstill recording carry a three-axis accelerometer quantised to a step of
@@ -91,7 +91,7 @@ Never upsample. An analysis that upsampled 20 Hz data to 25 Hz produced multifra
 6.6 where the plausible range is about 1, and nothing failed. `mm.to_rate` raises instead.
 
 Two filter conventions differ by about 15 per cent, a 10 Hz low-pass keeping the slow postural
-drift where the 0.2–10 Hz band-pass does not. Both are legitimate and quoting a number without
+drift where the 0.2–5 Hz band-pass does not. Both are legitimate and quoting a number without
 saying which is not. An accelerometer can only use the band-pass, and a 10 Hz low-pass cannot be
 computed at 20 Hz at all, the cutoff being Nyquist there.
 
@@ -152,13 +152,13 @@ a median of 14 of 32 markers visible showed the same signature at +0.44 to +0.62
 what catches people: a marker absent *entirely* is dropped from the divisor, one absent *part of
 the time* is not, and that is the common case.
 
-Fixed in micromotion 1.0, where `group_qom` defaults to `normalize="visible"`, excluding each
-marker at the frames where it was absent and landing within 0.8 per cent of the unoccluded value.
-`normalize="worn"` performs the old computation, for reproducing a figure published before 1.0, so
-say which you used. Two things the fix had to get right: the mask has to move with decimation,
-since the default band decimates anything at 200 Hz or above and a mask left at the input rate
-masks the wrong frames, which is worse than not masking; and a guard band around each gap for
-filter ringing is not needed, 10, 25 or 50 samples changing the result by under one per cent.
+`group_qom` defaults to `normalize="visible"`, which excludes each marker at the frames where it
+was absent and lands within 0.8 per cent of the unoccluded value. `normalize="worn"` performs the
+unmasked computation, for reproducing a figure that used it, so say which was used. Two things
+the masking has to get right: the mask has to move with decimation, since the default band
+decimates anything at 200 Hz or above and a mask left at the input rate masks the wrong frames,
+which is worse than not masking; and a guard band around each gap for filter ringing is not
+needed, 10, 25 or 50 samples changing the result by under one per cent.
 
 An event that has not happened yet is also absent, and dropping it biases in one direction. A
 settling-time loop must do something when the signal never reaches its baseline, and leaving the
@@ -235,24 +235,24 @@ of the strongest.
 ## Statistics that are confidently wrong
 
 Some estimators do not merely add noise. They return a number wrong in a fixed direction whenever
-the data have a particular shape, and that shape is usually the case you are studying. The first
-two below turned up in the package in August 2026, after months of being believed.
+the data have a particular shape, and that shape is usually the case being studied. The first two
+below were believed for months before anyone measured them.
 
-`axial_rayleigh` returned NEGATIVE p-values before 0.13.0. It used Zar's small-Z series, a
-first-order correction valid for small `Z` that goes negative once `Z² − 2Z` exceeds `4n`, which is
-to say whenever the axis is strongly preferred, exactly the case the test exists to detect. It
-reached published output, in a report that printed a negative probability for every one of six
-championship editions. We fixed it by taking the p-value from `circular.rayleigh`, so the package
-carries one Rayleigh approximation rather than two. An approximation with a stated validity range
-will not tell you when you have left it, and a probability outside [0, 1] is the visible tip of
-that.
+An axial Rayleigh test can return NEGATIVE p-values. Zar's small-Z series, a first-order
+correction valid for small `Z`, goes negative once `Z² − 2Z` exceeds `4n`, which is to say
+whenever the axis is strongly preferred, exactly the case the test exists to detect. It reached
+published output, in a report that printed a negative probability for every one of six
+championship editions. `balance.axial_rayleigh` now takes its p-value from `circular.rayleigh`,
+so the package carries one Rayleigh approximation rather than two. An approximation with a stated
+validity range will not announce when it has been left, and a probability outside [0, 1] is the
+visible tip of that.
 
-`respiratory_peak` did not measure breathing before 0.13.0, for a reason that applies to any slow
+A spectral `respiratory_peak` does not measure breathing, for a reason that applies to any slow
 rhythm. A periodogram of belt or body motion is red, so a breathing bump sits on a much larger
 downward slope, and the maximum of a decreasing function over an interval is its left endpoint.
 Against sixteen thoracic belts it returned a median 7.5 breaths per minute where the belts' own
 timing gave 16.8, and ranked participants at Spearman −0.32, carrying no information about who
-breathed faster. We measured four repairs and rejected all four: raising the band floor to 0.20 Hz,
+breathed faster. Four repairs were measured and all four rejected: raising the band floor to 0.20 Hz,
 band-passing before the periodogram, taking the most prominent local maximum instead of the global
 one, and dividing out a fitted power law. The second is worth remembering, since the maximum inside
 a band is unaffected by filtering inside that same band and people propose it anyway. Two symptoms:
@@ -303,23 +303,23 @@ a line drawn between two clusters, and corrected the effect is +0.144, p = 0.25.
 correlation is much stronger than any of its subgroups, suspect Simpson's paradox before
 celebrating.
 
-The environment is part of the result. An installation turned up in August 2026 with `micromotion`
-0.8.2 in it, carrying `BAND = (0.2, 10.0)`, a band the corpus had abandoned; anything reading
-`mm.BAND` there would have computed at the wrong band silently, and only `mm.WIDEBAND` would have
-raised, because it did not exist yet. Before trusting a batch of results, print `mm.__version__`
-and `mm.BAND`. An editable install reports stale packaging metadata, so
-`importlib.metadata.version` can disagree with `__version__`, and the latter is right.
+The environment is part of the result. One machine was found running an old release whose `BAND`
+was a band the corpus had abandoned; anything reading `mm.BAND` there computed at the wrong band
+silently, and the constant that would have raised did not exist in that release. Before trusting
+a batch of results, print `mm.__version__` and `mm.BAND`. An editable install reports stale
+packaging metadata, so `importlib.metadata.version` can disagree with `__version__`, and the
+latter is right.
 
 The version string itself lives in two places. `pyproject.toml` and `__init__.py` both carry it,
 and a release bumping one and not the other ships a package reporting the previous version, so
 anything recording "produced with micromotion X" records the wrong X. Assert they agree in a test.
 
-A docstring is documentation that ships. Two `qom` docstrings told readers the upper band edge
-defaulted to 15.0 Hz for five days after it became 5.0, and those strings render straight into the
-generated API page; one contradicted itself in the same paragraph, its note saying defaults follow
-`filters.BAND` while its parameter list quoted a literal. A test already checked that every default
-equals `BAND` and passed throughout, because it read signatures and never read prose. State the
-constant by name, and if you must give the number, have something compare it against the code.
+A docstring is documentation that ships. Two `qom` docstrings named an upper band edge the code
+had already moved away from, and those strings render straight into the generated API page; one
+contradicted itself in the same paragraph, its note saying defaults follow `filters.BAND` while
+its parameter list quoted a literal. A test already checked that every default equals `BAND` and
+passed throughout, because it read signatures and never read prose. State the constant by name,
+and where the number has to be given, have something compare it against the code.
 
 Numbers hardcoded into a figure drift away from the caption. A figure script that declares itself
 "self-contained (no data files)" and embeds its values will eventually contradict the text around
@@ -374,7 +374,7 @@ measuring nothing, and all of it was found the same way, by feeding the check th
 was built to reject. If a check shares a constant with the code it checks, take the constant from
 that code rather than copying it.
 
-Four checks in this project passed for weeks while measuring nothing useful:
+Four checks in one project passed for weeks while measuring nothing useful:
 
 - A book-evidence audit reported zero unmatched claims out of 189. Every claim is stated at one to
   three significant figures and the evidence base is megabytes of tables, so everything matched by
@@ -453,8 +453,8 @@ filter, "the value is not null", readmitted every recording the gate was meant t
 the scan had produced a number for all of them. Enforce deliverability where the value is produced
 *and* where it is consumed, and test against the measured sensor rate rather than against nullity.
 
-A setting that looks like coverage and runs nothing is worse than no setting. The doctest asserting
-the old 15.0 Hz band could not fail either: doctests were not collected, and turning on
+A setting that looks like coverage and runs nothing is worse than no setting. A doctest asserting
+a stale band could not fail either: doctests were not collected, and turning on
 `--doctest-modules` alone still collected nothing, because `testpaths` scoped the run to `tests`
 while the doctests live in `src`.
 

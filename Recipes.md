@@ -1,10 +1,13 @@
 Worked examples for questions that come up repeatedly. Each is a starting point rather than a
-finished analysis, so check [Traps](Traps) before trusting any of them on your own data.
+finished analysis, so check [Traps](Traps) before trusting any of them on your own data. Every
+snippet assumes `import numpy as np` and `import micromotion as mm`.
 
 ## Quantity of motion for every marker in a file
 
 ```python
+import numpy as np
 import micromotion as mm
+
 rec = mm.read("mocap_data/A0001.tsv")
 for name in rec.markers:
     xyz = mm.interpolate_gaps(rec.marker(name), max_gap=200)
@@ -96,7 +99,7 @@ from micromotion import validate
 findings = []
 for name in rec.markers:
     findings += validate.validate_series(
-        rec.marker(name), t=rec.time, documented_hz=rec.fs, where=f"{path}:{name}")
+        rec.marker(name), t=rec.t, documented_hz=rec.fs, where=f"{path}:{name}")
 
 for f in findings:
     print(f)                       # each carries check, severity, message, where
@@ -147,12 +150,11 @@ rec.meta["channel"]         # "accel" -- gF*, the accelerometer, converted to m/
 rec.meta["channel_rates"]   # each sensor's own rate, which is not the rate of the file's rows
 ```
 
-From 0.15.0 this returns the accelerometer; before that it returned the fused `ax/ay/az` silently.
-Pass `channel="fused"` if you specifically want the fusion's tilt correction, and read
-[Traps](Traps) on its noise floor first.
+This returns the accelerometer, `gF*`, converted to m/s². Pass `channel="fused"` for the
+fusion's tilt correction instead, and read [Traps](Traps) on its noise floor first.
 
 35 s is the measured settling time for this corpus rather than a guess, since both posture and
-heart rate are still moving before then. Using 12 s, as an earlier pipeline of ours did, leaves
+heart rate are still moving before then. A 12 s trim, which one earlier pipeline used, leaves
 enough settling in to hide a real year-long trend behind it.
 
 ## Checking that a coordinate rotation was correct

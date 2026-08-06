@@ -4,52 +4,54 @@ documentation.
 
 The reference documentation, which covers installation, the API, and an explanation of every
 method with its citation, lives at
-[fourms.github.io/micromotion](https://fourms.github.io/micromotion/). Start there if you are
-new. Come here when something has gone wrong, or when you want to know why a default is what it is.
+[fourms.github.io/micromotion](https://fourms.github.io/micromotion/). Start there when new.
+Come here when something has gone wrong, or to find out why a default is what it is.
 
-## Pages
+## The four pages
 
-- [Traps](Traps): mistakes that have been made in real analyses, and how to avoid them. Most
-  produce a plausible number rather than an error, which is what makes them worth listing.
-- [Recipes](Recipes): worked examples for questions that come up repeatedly.
-- [Design decisions](Open-questions): where a default came from, what is still unsettled, and
-  where this package deliberately disagrees with another.
+| Page | What is on it | Read it when |
+|---|---|---|
+| [Traps](Traps) | mistakes made in real analyses, grouped by cause, with the measurements from each case | a number looks plausible and something feels wrong |
+| [Recipes](Recipes) | worked examples for questions that come up repeatedly | there is a task to do and a starting point would help |
+| [Design decisions](Open-questions) | where a default came from, what is still unsettled, and where this package deliberately disagrees with another | a figure is about to be published, or numbers are being compared against someone else's |
+| This page | the map, the one-paragraph summary, and how to contribute | first visit |
+
+Traps and Design decisions cover some of the same ground from opposite directions. Traps says
+what goes wrong and how to avoid it; Design decisions says which choice the package made and
+why. Where both touch a subject, Traps carries the measurements and Design decisions links to
+them.
 
 ## The one-paragraph summary
 
-Since 0.15.0 `read_phone` returns the phone's accelerometer rather than its fused channel, which
-is a breaking change and a correctness fix; `channel_rate` measures how often a channel actually
-advances, as opposed to how often the file has a row for it. Since 0.13.0 the package also
-carries two things that are not measurements: `feature_vector`, the
-canonical eleven descriptors per recording, and `equivalence`, for stating that an effect is absent
-rather than failing to show it is present. Both have pages in the reference documentation.
-
 Quantity of motion is the average speed of a body part, band-limited to 0.2–5 Hz (`mm.BAND`),
-in millimetres per second. Jerk and other high derivatives use `mm.WIDEBAND`, 0.2–10 Hz, wherever
-the sampling rate can deliver it. Compute it with `mm.qom(data, fs, kind=...)`. Read files with `mm.read(path)`, which
-dispatches on content rather than on the file extension. Validate before you trust:
-`mm.validate.validate_series(...)`. Compare across datasets only after
-`mm.to_rate(x, fs, mm.HARMONISED_RATE)`, and only within a matching body placement and a matching
-task instruction, since those two constrain comparability far more than any filter choice does.
-That last point surprises most new users, and the last section of [Traps](Traps) gives the
-measured spread across instructions and placements, which is larger than people expect.
+in millimetres per second. Jerk and other high derivatives use `mm.WIDEBAND`, 0.2–10 Hz,
+wherever the sampling rate can deliver it. Compute it with `mm.qom(data, fs, kind=..., unit=...)`.
+Read files with `mm.read(path)`, which dispatches on content rather than on the file extension.
+Validate before trusting anything: `mm.validate.validate_series(...)`. Compare across datasets
+only after `mm.to_rate(x, fs, mm.HARMONISED_RATE)`, and only within a matching body placement
+and a matching task instruction, since those two constrain comparability far more than any
+filter choice does. That last point surprises most new users, and the last section of
+[Traps](Traps) gives the measured spread across instructions and placements, which is larger
+than people expect.
 
 ## Version
 
 `pip install micromotion`. The current version is the one on
-[PyPI](https://pypi.org/project/micromotion/) and in the repository's `pyproject.toml`. We
-deliberately do not name it on this page, because it said 0.7.0 for five releases after 0.7.0.
+[PyPI](https://pypi.org/project/micromotion/) and in the repository's `pyproject.toml`. It is
+deliberately not named on this page, which cannot be kept in step with a release. Print
+`mm.__version__` and `mm.BAND` before trusting a batch of results, since the environment is part
+of the result.
 
 ## Contributing
 
-Issues and pull requests at [fourMs/micromotion](https://github.com/fourMs/micromotion). If you
-find a case where a default here gives a misleading answer, that is the most useful kind of issue
-to file, since most of the defaults exist because someone hit exactly that.
+Issues and pull requests at [fourMs/micromotion](https://github.com/fourMs/micromotion). A case
+where a default here gives a misleading answer is the most useful kind of issue to file, since
+most of the defaults exist because someone hit exactly that.
 
 ## The other fourMs toolboxes
 
-Separate packages with separate release cycles, built to be used together and sharing
-several implementations, so the same measure computed in two of them agrees.
+Separate packages with separate release cycles, built to be used together and sharing several
+implementations, so the same measure computed in two of them agrees.
 
 | Toolbox | What it is for | Docs |
 |---|---|---|
