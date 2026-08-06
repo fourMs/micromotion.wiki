@@ -116,8 +116,8 @@ head, tail = validate.settling_time(speed, rec.fs)
 clean = speed[int(head * rec.fs) : len(speed) - int(tail * rec.fs)]
 ```
 
-Worth doing even when you believe the recording was trimmed. A fixed trim chosen once for a
-protocol is a guess; `settling_time` measures each recording against its own settled interior.
+Worth doing even when you believe the recording was trimmed, since `settling_time` measures each
+recording against its own settled interior rather than applying one number to the protocol.
 
 ## Did a group respond to a shared moment?
 
@@ -128,8 +128,7 @@ null   = mm.sliding_null(series, fs)                  # the same statistic at ev
 p = (null >= ratio.mean()).mean()
 ```
 
-Compare against `sliding_null`, not against 0.5. See [Traps](Traps) for why testing a group
-stilling statistic against a half finds an effect in any recording whatsoever.
+Compare against `sliding_null`, not against 0.5, which [Traps](Traps) explains.
 
 ## Reading a phone log that has a synchronisation clap in it
 
@@ -148,10 +147,9 @@ rec.meta["channel"]         # "accel" -- gF*, the accelerometer, converted to m/
 rec.meta["channel_rates"]   # each sensor's own rate, which is not the rate of the file's rows
 ```
 
-From 0.15.0 this returns the accelerometer. Before that it returned the fused `ax/ay/az` silently,
-which advances at the gyroscope's ~15 Hz and whose noise floor differs between handsets. Pass
-`channel="fused"` if you specifically want the fusion's tilt correction, and see
-[Traps](Traps) first.
+From 0.15.0 this returns the accelerometer; before that it returned the fused `ax/ay/az` silently.
+Pass `channel="fused"` if you specifically want the fusion's tilt correction, and read
+[Traps](Traps) on its noise floor first.
 
 35 s is the measured settling time for this corpus rather than a guess, since both posture and
 heart rate are still moving before then. Using 12 s, as an earlier pipeline of ours did, leaves
@@ -169,8 +167,8 @@ rotated[:, 2::3] =  data[:, 1::3]     # Z_new =  Y_old
 assert abs(qom(rotated) - before) / before < 1e-12
 ```
 
-If it moves at all, the transform is not a rotation, and the usual culprit is an axis swap, which
-is a reflection and reverses every sway direction while leaving magnitudes untouched.
+If it moves at all the transform is not a rotation, and the usual culprit is an axis swap, which
+[Traps](Traps) describes.
 
 ## Working with audio you cannot redistribute
 
@@ -188,13 +186,11 @@ metronome to 0.78 for the music tracks.
 
 ## Checking that a copy of a definition still matches this package
 
-You need this when a measurement is reimplemented somewhere that cannot import `micromotion` — an
-archival record that must run standalone, a collaborator's MATLAB, a notebook frozen with a paper.
-The copy is a fork, and the failure mode is that it goes on computing the definition this package
-used to have.
-
-Compare numerically, not by reading. Two implementations can differ in every line and agree to the
+You need this wherever a measurement is reimplemented and cannot import `micromotion`: an archival
+record that must run standalone, a collaborator's MATLAB, a notebook frozen with a paper. Compare
+numerically, not by reading, since two implementations can differ in every line and agree to the
 last bit, and can match line for line and disagree because a default moved underneath one of them.
+[Traps](Traps) has what such a comparison has found here.
 
 ```python
 import numpy as np
@@ -216,22 +212,16 @@ worst = np.abs(theirs - ours).max() / np.abs(ours).max()
 print(f"worst disagreement {worst:.2e}")    # anything above ~1e-9 in one process is real
 ```
 
-Three things to get right, each of which has hidden a real difference:
+Three things to get right, each of which has hidden a real difference here. Exercise the constants
+where they bite: `NYQUIST_MARGIN` does nothing when the band ceiling sits far below Nyquist, so at
+100 or 200 Hz a drifted margin is invisible, and you need a rate where the ceiling approaches
+Nyquist, near 10 Hz for a 5 Hz ceiling, even if no recording uses it. Find the unit rather than
+assuming it, since a copy taking m/s² where you pass g disagrees by a factor of 9.8, which reads as
+catastrophic drift and is nothing of the kind; try both and report which matched. And report the
+quadrature rule rather than enforcing one, since `velocity_from_acceleration` takes
+`integrate="rectangle"` or `"trapezoid"` because both are in use, and a copy that matches the other
+rule has made the other choice rather than drifted.
 
-**Exercise the constants where they bite.** `NYQUIST_MARGIN` does nothing when the band ceiling sits
-far below Nyquist, so at 100 or 200 Hz a drifted margin is invisible. Add a rate where the ceiling
-approaches Nyquist — near 10 Hz for a 5 Hz ceiling — even if no recording uses it. You are comparing
-definitions, not data.
-
-**Find the unit rather than assuming it.** A copy taking m/s² where you pass g disagrees by a factor
-of 9.8, which reads as catastrophic drift and is nothing of the kind. Try both and report which one
-matched.
-
-**Report the quadrature rule rather than enforcing one.** `velocity_from_acceleration` takes
-`integrate="rectangle"` or `"trapezoid"` because both are in use and they differ systematically by a
-fraction of a per cent. A copy that matches the other rule has not drifted; it has made the other
-choice, and what you want recorded is which.
-
-And if a copy yields no comparison at all — because it spells the function differently, say — treat
-that as a failure. A check that silently covers nothing reports agreement just as loudly as one that
-covers everything.
+If a copy yields no comparison at all, because it spells the function differently say, treat that
+as a failure, since a check that silently covers nothing reports agreement just as loudly as one
+that covers everything.

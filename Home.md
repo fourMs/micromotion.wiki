@@ -9,10 +9,10 @@ new. Come here when something has gone wrong, or when you want to know why a def
 
 ## Pages
 
-- [Traps](Traps)—mistakes that have been made in real analyses, and how to avoid them. Most
+- [Traps](Traps): mistakes that have been made in real analyses, and how to avoid them. Most
   produce a plausible number rather than an error, which is what makes them worth listing.
-- [Recipes](Recipes)—worked examples for questions that come up repeatedly.
-- [Design decisions](Open-questions)—where a default came from, what is still unsettled, and
+- [Recipes](Recipes): worked examples for questions that come up repeatedly.
+- [Design decisions](Open-questions): where a default came from, what is still unsettled, and
   where this package deliberately disagrees with another.
 
 ## The one-paragraph summary
@@ -31,18 +31,8 @@ dispatches on content rather than on the file extension. Validate before you tru
 `mm.validate.validate_series(...)`. Compare across datasets only after
 `mm.to_rate(x, fs, mm.HARMONISED_RATE)`, and only within a matching body placement and a matching
 task instruction, since those two constrain comparability far more than any filter choice does.
-
-## Two things that surprise most new users
-
-The task instruction dominates everything. In one corpus, "stand as still as possible" gave
-4.4 mm/s, "stand in a relaxed posture" 4.8, "you may sway if you wish" 39–42, and a performance
-that included walking 13.8. No filtering makes those comparable, and no amount of methodological
-care rescues a comparison across them.
-
-Placement changes what the number is about. A head marker and a chest-worn sensor on the same
-person correlate at about 0.06. Two units on the same skull correlate at 0.93. A body-worn
-accelerometer additionally cannot separate leaning from moving without a gyroscope, and measured
-against one, tilt inflated the figure by 1.56×.
+That last point surprises most new users, and the last section of [Traps](Traps) gives the
+measured spread across instructions and placements, which is larger than people expect.
 
 ## Version
 
