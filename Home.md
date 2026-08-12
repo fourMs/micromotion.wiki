@@ -53,6 +53,14 @@ most of the defaults exist because someone hit exactly that.
 Separate packages with separate release cycles, built to be used together and sharing several
 implementations, so the same measure computed in two of them agrees.
 
+**This package owns circular statistics for the family.** From ambiscape 0.40.0,
+`ambiscape.circstats.circ_corr` is a re-export of `micromotion.circular.circ_corr`
+rather than a second copy: the two had carried the same Jammalamadaka–SenGupta
+formula under one name and returned different types, a float against a dict, so a
+caller who swapped the import got an object where a number belonged. ambiscape
+imports it lazily and declares it as its `circular` extra, so ambiscape still
+installs without micromotion --- only `entrain.directional_correlation` needs it.
+
 | Toolbox | What it is for | Docs |
 |---|---|---|
 | [Musical Gestures Toolbox](https://github.com/fourMs/MGT-python) (`musicalgestures`) | video and audio: motiongrams, videograms, motion analysis from ordinary video | [wiki](https://github.com/fourMs/MGT-python/wiki) |
