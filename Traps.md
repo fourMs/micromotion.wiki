@@ -90,6 +90,14 @@ channel.
 Never upsample. An analysis that upsampled 20 Hz data to 25 Hz produced multifractal widths up to
 6.6 where the plausible range is about 1, and nothing failed. `mm.to_rate` raises instead.
 
+Plain interpolation is not a resampler even when it goes downward. Putting 256 Hz chest
+accelerometer axes onto a respiration belt's 25.6 Hz clock with `np.interp` performs no low-pass
+first, so everything above the new Nyquist folds into the band below it, and it was measured doing
+exactly that: the folded sensor noise landed in the cardiac band, the band the comparison was
+about, before an anti-aliased FIR decimation replaced the interpolation. Interpolation is for
+filling a short gap on a clock you are keeping; a rate change needs the low-pass, which is what
+`mm.to_rate` does — and it refuses to upsample besides. (2026-08-13.)
+
 Two filter conventions differ by about 15 per cent, a 10 Hz low-pass keeping the slow postural
 drift where the 0.2–5 Hz band-pass does not. Both are legitimate and quoting a number without
 saying which is not. An accelerometer can only use the band-pass, and a 10 Hz low-pass cannot be
@@ -220,6 +228,20 @@ year of daily recordings is days 001 to 060, the opening two months, on the hand
 replaced on day 35, and the figure was quoted as the year's settling time and used to justify a
 trim. Re-measured on an evenly spread sample it moved from 38 s to 35, which is the point: a bias
 this quiet would have been invisible had it been larger. Take every k-th, and print the cap.
+
+A share of spectral power does not carry its denominator, so a quoted share without both bands
+named is not a number yet. Four figures for the share of standstill motion — 38, 43, 45 and 58 per
+cent — circulated in one project's writing and were cited against one another as though they
+measured the same thing. Traced to their origins, each was a hand-rolled fraction of band power
+with a different, sometimes unstated, denominator: the 58 reproduces only under its own
+0.10–3.0 Hz denominator, the 38 and 43 reproduce under no stated definition at all, and the 45
+cannot be traced to any measurement. The two bands are half the label; the other half is the
+quantity, since acceleration power and position power weight the spectrum by a factor of frequency
+to the fourth relative to each other, so a share of one is not even approximately a share of the
+other from the same sensor on the same body. Quote a share with the quantity, the sensor and
+placement, and both bands, or not at all. `mm.band_share` makes the two bands mandatory and
+keyword-only, and raises when the numerator reaches outside the denominator, which is the case
+where the "share" can exceed 1. (2026-08-13.)
 
 A null without a bound is not a finding, since not detecting an effect says nothing about its size
 unless you say what size you could have detected. The smallest detectable effect is a property of

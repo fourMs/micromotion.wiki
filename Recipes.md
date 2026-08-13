@@ -41,15 +41,20 @@ more than any filter choice.
 ## Separating breathing and heartbeat from posture
 
 ```python
-raw  = mm.qom(acc, fs, unit="g")                      # everything
-comp = mm.qom(acc, fs, unit="g", variant="compensated")  # postural only
-mm.band_power_fraction(np.linalg.norm(acc, axis=1), fs,
-                       {"resp": (0.1, 0.5), "card": (0.7, 2.2)})
+raw    = mm.qom(acc, fs, unit="g")                          # everything
+noresp = mm.qom(acc, fs, unit="g", band="noresp")           # above respiration, 0.45-5 Hz
+comp   = mm.qom(acc, fs, unit="g", variant="compensated")   # postural only
+mm.band_share(np.linalg.norm(acc, axis=1), fs,
+              num_band=(0.8, 2.5), den_band=(0.2, 5.0))     # the heart's share, bands stated
 ```
 
-The compensated variant raises the lower edge to 0.5 Hz and notches the recording's own
-cardiac peak. In one chest-worn dataset roughly 38 per cent of signal power sat at the heart
-rate.
+The `noresp` band drops the 0.15–0.45 Hz stretch that, on a chest-worn sensor, is mostly the
+ribcage rotating the sensor in gravity rather than the body travelling; choosing between it and
+the default band is a purpose decision, so state which one a figure used. The compensated variant
+goes further, raising the lower edge to 0.5 Hz and notching the recording's own cardiac peak. In
+one chest-worn dataset the heartbeat's share of 0.2–5 Hz acceleration power is 25 per cent at
+0.8–2.5 Hz — and quoting a share without both its bands is how four incompatible figures for that
+same signal once circulated at once, which is why `band_share` will not run without them.
 
 ## Aligning two instruments with no shared clock
 
