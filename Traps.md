@@ -379,6 +379,36 @@ legitimate and none was recorded anywhere. Watch also for constants inert at the
 since a Nyquist margin does nothing when the band ceiling sits far below Nyquist.
 [Recipes](Recipes) has the comparison as code.
 
+A package can disagree with itself, and the function written to stop the disagreement can be the
+one that cannot express it. There are two ways to turn a power spectrum into the power in a band:
+integrate it, with the trapezoid rule that half-weights the two edge bins, or add up the bins the
+band mask selects. And there are two ways to read the band edges: closed, so that a bin exactly at
+the upper edge is inside, or half-open, so that it is not. Four combinations, four different
+numbers, all of them defensible. This toolbox shipped two of the four — a share function using
+trapezoid over closed bands, and an older band-fraction function summing bins over half-open ones —
+and neither docstring mentioned the other, so nothing anywhere said the two were not comparable.
+It surfaced when three analysis scripts were moved onto the share function and every one of them
+came back with different numbers: a published share went from 58 to 59 per cent, another from 16.6
+to 15.1, a ratio from 3.1 to 3.2, and 18 of the 24 numbers in one table moved. The migration was
+abandoned and the function grew the parameters instead.
+
+The differences are larger than "a quadrature detail" suggests, and the reason they hid so long is
+worth knowing. On chest-worn accelerometer recordings of people standing still, holding the band
+mask fixed so that only the quadrature rule changed, a respiratory share moved by up to 0.034
+absolute on a share of about 0.16 — over a fifth of the value. Closure cost a further 0.025
+absolute, and it costs that much because analysts pick round band edges: at a 60 s analysis window
+the spectrum has bins every 1/60 Hz, so 0.40, 0.70, 2.20, 3.0, 5.0 and 8.0 Hz all land exactly on a
+bin rather than between two, and closing the interval adds a whole bin at the numerator's upper
+edge and another at the denominator's, which do not cancel. What hides all of this is that the two
+conventions agree exactly where the spectrum is flat across the band — the trapezoid's
+half-weighted end bins remove precisely one bin's worth — so a check on white noise or a clean tone
+finds nothing. The disagreement is driven by the slope inside the band, which is steepest at the
+low-frequency end of any body-worn sensor's spectrum, exactly where the respiratory share is read.
+Quote a share with its quantity, its sensor and placement, both bands, and the arithmetic:
+`mm.band_share` now takes `integrate=` and `interval=`, so a call site can say which of the four it
+means, and `integrate="sum", interval="half_open"` reproduces the bin-summed convention on the same
+spectrum to floating point. (2026-08-13.)
+
 Fixing data at source breaks everything that compensated for it. A known wrinkle gets worked around
 downstream, and the workarounds are invisible until you fix the data: one edition's Y-up frame had
 been compensated in ten separate analysis scripts through a `VERT={"2019": 1}` mapping, and in the
