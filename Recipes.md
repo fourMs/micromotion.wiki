@@ -56,6 +56,32 @@ one chest-worn dataset the heartbeat's share of 0.2–5 Hz acceleration power is
 0.8–2.5 Hz — and quoting a share without both its bands is how four incompatible figures for that
 same signal once circulated at once, which is why `band_share` will not run without them.
 
+## Is a rate a rate, or is it the band you searched in?
+
+```python
+r = mm.spectral_peak(x, fs, (0.7, 2.2))          # NaN unless the band holds a real peak
+r["freq"], r["is_peak"], r["excess"]
+
+s = mm.band_edge_sweep(x, fs, (0.7, 2.2))        # or: is an answer already in hand the edge?
+s["follows"], s["factor"], s["ratio"]
+
+s = mm.band_edge_sweep(days, fs, (0.7, 2.2),     # a whole collection, against a worn reference
+                       reference=watch_hz)
+s["r_max"]                                        # the best correlation at any edge
+```
+
+Every spectrum has a maximum inside every band, so a peak search always returns something. Use
+`spectral_peak`, which returns NaN when the band holds nothing, and count the NaNs as part of the
+result. For a number that already exists — yours or somebody else's — sweep the lower edge instead:
+a real rhythm gives the same answer at every edge below it, and an answer that is the edge gives a
+fixed multiple of whatever edge it is handed. `follows` says which. Keep the swept edges below the
+frequency you expect, since an edge above the rhythm makes any estimator follow it, correctly.
+
+`estimator=` takes any callable, called as `estimator(item, fs, (lo, hi))`, so this works on a
+pipeline that is not a micromotion function at all. That is what it was written for: a heart rate
+read from a year of video turned out to be 1.24 to 1.33 times its own filter's lower edge, and none
+of its values ever sat on that edge.
+
 ## Aligning two instruments with no shared clock
 
 ```python

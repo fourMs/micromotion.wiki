@@ -276,11 +276,59 @@ Against sixteen thoracic belts it returned a median 7.5 breaths per minute where
 timing gave 16.8, and ranked participants at Spearman −0.32, carrying no information about who
 breathed faster. Four repairs were measured and all four rejected: raising the band floor to 0.20 Hz,
 band-passing before the periodogram, taking the most prominent local maximum instead of the global
-one, and dividing out a fitted power law. The second is worth remembering, since the maximum inside
-a band is unaffected by filtering inside that same band and people propose it anyway. Two symptoms:
-values landing exactly on the band's lower edge, and a rank correlation near zero against any
-independent measure of the same thing. `cardiac_peak` is fine, its band sitting above the slope
-where the ballistocardiac impulse is a real peak.
+one, and dividing out a fitted power law. Two symptoms: values landing exactly on the band's lower
+edge, and a rank correlation near zero against any independent measure of the same thing.
+`cardiac_peak` is fine, its band sitting above the slope where the ballistocardiac impulse is a
+real peak.
+
+The second of those repairs used to be listed here as impossible in principle, on the grounds that
+the maximum inside a band is unaffected by filtering inside that same band. It is affected, and the
+correction matters more than the original claim did. A Butterworth is not flat inside its own
+passband: its skirt rises through the bottom of the band, and multiplying a falling spectrum by
+that rising skirt moves the maximum up. Over a 0.12–0.40 Hz band on twenty synthetic 1/f series the
+unfiltered maximum sits at 1.11 times the lower edge, a fourth-order zero-phase band-pass moves it
+to 1.25 and a second-order one to 1.39. So band-passing first does not rescue the estimate — the
+answer is the band edge either way — but it does move it a fifth further from the edge, which makes
+it harder to recognise. (2026-08-14.)
+
+An estimate does not have to sit ON a search boundary to BE the boundary, and the version that does
+not is the common one. Take the largest peak between two frequencies and you always get an answer,
+including when there is nothing between them; what you get then is a property of the band you drew.
+The obvious symptom is a column of values reading exactly 6.0 breaths a minute or exactly 0.7 Hz,
+and a check for values piled up on an extreme finds it. The other symptom is a spread of ordinary
+values, none of them equal to the edge, that happen to average 1.3 times it — and every equality
+check passes that. A remote-photoplethysmography pipeline band-passed a colour signal between 0.7
+and 4 Hz, reported the largest peak inside, and returned 1.24 to 1.33 times its own lower edge over
+a year of daily recordings; moving that edge from 0.5 to 1.5 Hz dragged the reported heart rate
+from 40 to 116 beats a minute, and it never correlated with a worn reference above 0.21 at any
+setting. Not one of its values was on a boundary.
+
+The diagnostics such an estimate ships with do not help, and the reason is worth knowing: on a
+falling spectrum the artefact scores WELL on them. The peak's height over the band median and the
+share of power in the band both peak at the bottom of a band drawn above the knee, so raising
+either threshold selects the artefact rather than excluding it. Rejecting the edge bin does not
+help either — on a monotone slope the maximum simply moves to the next bin, and one corpus's 662 of
+930 values on the edge became 198 of 268 one bin along.
+
+The test is to move the boundary and see whether the answer follows. A genuine rhythm returns the
+same frequency at every edge below it; an estimate that is the edge returns a near-constant
+multiple of whatever edge it is given. `mm.band_edge_sweep(signals, fs, band)` does the sweep and
+fits both hypotheses, so there is no threshold to argue about, and it covers both symptoms at once:
+a value sitting on the edge is the same result with `factor` at 1.0. Give it a collection and a
+`reference` and it also asks whether the estimate correlates with an independent measurement of the
+same quantity at any edge, which is the question that settles it. The estimator is a parameter,
+because the pipeline under suspicion is usually not a function in this package. One limit: push the
+swept edges above the rhythm and everything follows them, correctly, so keep the sweep below the
+frequency you expect.
+
+This package's own finders were audited against that test and four of them carry it. On 1/f series
+with nothing in a 0.7–2.2 Hz band, `cardiac_peak` returns 1.05 times the lower edge,
+`mm.dominant_frequency` 1.07, `mm.instantaneous_rate` 1.00 and `mm.respiration_rate` 1.41; only
+`cardiac_peak` ever lands exactly on the edge, on 10 of 40 series, and the other three on none of
+40. They still return those values, because published figures came out of them, and since 1.12.0
+they warn and name the multiple. `mm.spectral_peak` returns NaN on all of them and is the one to
+prefer when writing something new. `respiration_rate` is worst because it band-passes to the band
+it then searches, which is the shape described in the paragraph above. (2026-08-14.)
 
 Never cross-correlate two drifting signals directly. Over 200 pairs of *independent* random walks
 the best-lag correlation had a median of 0.47, exceeded 0.5 forty per cent of the time and reached
