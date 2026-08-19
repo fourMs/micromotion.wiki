@@ -120,6 +120,15 @@ fourteenfold. `QomResult.binned` marks it `partial`, marks the filter-contaminat
 A missing sample is not a smaller sample. It is a value the pipeline invents, by interpolation or
 by averaging, and the invented value biases the result in a direction you can predict.
 
+![Path length and median quantity of motion on a synthetic recording with nine short runs of frames written as zero triplets: the path length rises tenfold while the median rises fourteen per cent](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/zero-triplets.png)
+
+The picture is the argument for reporting a median and for reading gaps as `NaN`. One tenth of
+one per cent of frames written as `(0, 0, 0)` — nine bursts of four — multiplies the path length
+by ten, from 3.41 m to 34.00 m, while the median quantity of motion moves 14 per cent, from 2.29
+to 2.60 mm/s. Each gap is a pair of teleports out to the origin and back, and a path length sums
+every one of them at full weight. The median is not immune, only far less sensitive; nothing
+here makes a contaminated recording safe to use.
+
 Some absences arrive as plausible numbers. Each of these is a sentinel that has been read as data,
 and the readers convert all of them to `NaN`:
 

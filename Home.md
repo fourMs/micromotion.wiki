@@ -34,6 +34,17 @@ filter choice does. That last point surprises most new users, and the last secti
 [Traps](Traps) gives the measured spread across instructions and placements, which is larger
 than people expect.
 
+![The same body motion read as optical position at 100 Hz, as worn acceleration, and as position at 50 Hz: three bars at 2.29, 2.35 and 2.29 mm/s](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/one-measure.png)
+
+That figure is why this is one package rather than three: one synthetic body motion read as
+optical position, as worn acceleration, and at half the sampling rate gives medians within
+2.6 per cent of each other.
+
+It is also why the paragraph above ends the way it does. Those three series come from ONE
+trajectory, so nothing differs except the pipeline — which makes the figure a poor guide to
+whether two REAL recordings can be compared. Placement and instruction move a real number far
+more than any of this does.
+
 ## Version
 
 `pip install micromotion`. The current version is the one on
