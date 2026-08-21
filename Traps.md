@@ -347,13 +347,13 @@ backwards, since a drifting series correlates highly with itself at every nearby
 peak looks unremarkable, while white noise gives a flat curve whose maximum looks strikingly sharp.
 
 An offset derived from a noisy channel is a noisy offset, and it propagates downstream. Two
-instruments on one body were aligned by cross-correlating their cardiac curves, giving 126 s;
+devices on one body were aligned by cross-correlating their cardiac curves, giving 126 s;
 computed from the accelerometer the answer is 134 s, and at 126 s the two sensors' motion appeared
 uncorrelated, written up as "these placements measure unrelated things", where at 134 s they
 correlate at 0.63. Check an offset with a second, independent signal. A documented clap time is
 only ground truth for the pair of clocks it was measured in: the 126 s was in the *camera's*
 timeline, and a report claimed it confirmed the derived figure "to the second", but camera and
-instrument were started independently and only one recorded its absolute start, so the agreement
+device were started independently and only one recorded its absolute start, so the agreement
 was a coincidence.
 
 Do not test a group stilling statistic against 0.5. People standing still are not a coin flip,
@@ -598,7 +598,7 @@ Even the people who deposited it remembered it as a bench test of sensors, becau
 heading says.
 
 The motion settles it in minutes, and the tests generalise to any record whose framing you doubt.
-Sustained speed against the instrument's own noise floor separates a body from an object: these
+Sustained speed against the device's own noise floor separates a body from an object: these
 markers hold 175 to 470 mm/s for ten minutes where a static marker at that rate reads 2.5 on the
 same unfiltered measure. Pairwise separation separates several bodies from one rigid object being
 moved: these sit 0.7 to 3.8 m apart with the spacing varying by 10 to 31 per cent, where a rig
