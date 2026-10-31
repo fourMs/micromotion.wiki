@@ -339,6 +339,18 @@ they warn and name the multiple. `mm.spectral_peak` returns NaN on all of them a
 prefer when writing something new. `respiration_rate` is worst because it band-passes to the band
 it then searches, which is the shape described in the paragraph above. (2026-08-14.)
 
+The same edge bites at the level of microhertz. A band is drawn in round numbers and a Welch grid
+comes from whatever rate the reader measured, so at 256.0000027 Hz and 30 s the bin that would be
+2.0 Hz is 2.00000002 Hz, outside a closed 1–2 Hz band under a bare `f <= 2`. The bin below it
+becomes the band's last, and the peak rule's interior test then refuses a rhythm sitting there.
+Ten of 160 standstill bouts lost a heart beating at 118 a minute this way, every one of them in the
+single performer whose heart sat at the ceiling, and nothing in the output said so; it came to
+light only because a sibling analysis at the stated 256 Hz gave 64 bouts where this gave 54.
+`peak_from_spectrum` now allows one part in a million on each edge (`mm.spectral.EDGE_RTOL`), far
+below any bin spacing in use. The habit that would have caught it first is older than the fix: when
+one analysis re-measures another's quantity, reproduce the other's count on the same grid before
+believing any difference between the two. (2026-10-31.)
+
 Never cross-correlate two drifting signals directly. Over 200 pairs of *independent* random walks
 the best-lag correlation had a median of 0.47, exceeded 0.5 forty per cent of the time and reached
 0.98; `mm.xcorr_lag` differences its inputs by default and the same pairs then never exceed 0.16. A

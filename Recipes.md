@@ -82,6 +82,30 @@ pipeline that is not a micromotion function at all. That is what it was written 
 read from a year of video turned out to be 1.24 to 1.33 times its own filter's lower edge, and none
 of its values ever sat on that edge.
 
+## A heart rate from a chest accelerometer that shows no cardiac peak
+
+```python
+env = mm.pulse_envelope(acc, fs)                 # 5–30 Hz, rectified, summed over axes, at 32 Hz
+r = mm.pulse_rate(acc, fs)                       # spectral_peak on that envelope, 0.7–2.2 Hz
+r["bpm"], r["is_peak"], r["excess"]              # NaN where the envelope holds no peak
+```
+
+On a standing body the acceleration spectrum falls so steeply through the cardiac band that the
+heartbeat's fundamental rarely stands above it: 96 of 160 standstill bouts on 16 chest vests held
+no 1–2 Hz peak at all. The heartbeat is also a train of short mechanical pulses whose energy sits
+at 5–30 Hz, where sway has nothing, and the timing of those pulses survives rectification. The
+envelope's spectrum has the heart where the acceleration's has a slope: 120 of the same 160 bouts
+give a peak, 106 of them within 5 beats a minute of the vest's own ECG, median difference 1.1 and
+no bias. The 40 absences sit in 3 bodies whose 5–30 Hz vibration is no weaker than anyone's, so a
+loose sensor is not the explanation and the NaNs are part of the result.
+
+Run the control that is already in the recording. On the same performers' walking bouts the
+envelope's peak is the step rate, a peak in 140 of 160 and agreement with the ECG in 13, so the
+function is for a trunk that stands or sits still. Then sweep the lower edge once per recording set
+(`mm.band_edge_sweep(envs, 32.0, (0.7, 2.2))`); on these vests the median stays at 96 a minute
+from 0.49 to 0.91 Hz. And know the ceiling: a heart beating at the band's upper edge loses its
+interior peak, so widen the band before concluding that a fast heart is absent.
+
 ## Aligning two instruments with no shared clock
 
 ```python
