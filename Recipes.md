@@ -106,6 +106,22 @@ function is for a trunk that stands or sits still. Then sweep the lower edge onc
 from 0.49 to 0.91 Hz. And know the ceiling: a heart beating at the band's upper edge loses its
 interior peak, so widen the band before concluding that a fast heart is absent.
 
+## Does a series run one way in time?
+
+Test the time-reversal asymmetry against surrogates that keep the spectrum and the amplitude
+distribution and destroy the direction:
+
+```python
+from micromotion import dynamics as dyn
+r = dyn.surrogate_test(x, lambda s: dyn.trev(s, tau), n=99)
+```
+
+Count three things across recordings: the share beyond the surrogates (5 % expected without a
+direction), the median absolute z, and the share with the majority sign (50 % expected). A few
+weight shifts make any series look directional, so repeat the test with the largest 1 % of the
+increments left out before you call it a property of the body. For beat-to-beat intervals read
+`mm.guzik_index(rr)` and `mm.porta_index(rr)` beside it.
+
 ## Aligning two instruments with no shared clock
 
 ```python
