@@ -122,6 +122,25 @@ weight shifts make any series look directional, so repeat the test with the larg
 increments left out before you call it a property of the body. For beat-to-beat intervals read
 `mm.guzik_index(rr)` and `mm.porta_index(rr)` beside it.
 
+## A whole session in one picture
+
+Draw every person's head as a row of colour, with time along:
+
+```python
+import numpy as np, matplotlib.pyplot as plt
+import micromotion as mm
+
+g = mm.mocapgram(heads, fs, jump=80)          # heads: one (n, 3) array per person, in mm
+img = np.where(np.isnan(g["image"]), 1.0, g["image"])
+plt.imshow(img, aspect="auto", interpolation="nearest")
+```
+
+Red, green and blue are the three axes about each head's own centre, and `g["scale"]` is the
+distance drawn as full colour. Read the picture for three things: which colours dominate (the
+directions people move in), whether the colours drift or flicker (slow wandering or fast motion),
+and whether anything runs vertically through all rows (an event the whole room answered). Sort the
+rows by `mm.qom` before you draw, stillest at the top. Rows with white gaps had a marker jump.
+
 ## Aligning two instruments with no shared clock
 
 ```python
