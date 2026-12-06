@@ -51,7 +51,7 @@ over the elapsed span with `mm.measured_rate`.
 
 A row rate is not a sensor rate, and a grid is neither. One phone logger writes a row whenever
 *any* sensor updates, repeating the previous value in between, giving about 170 Hz of rows over a
-50 Hz accelerometer with 89 per cent of rows duplicated, and resampled to a uniform 100 Hz file
+50 Hz accelerometer with 89% of rows duplicated, and resampled to a uniform 100 Hz file
 nothing downstream can tell it is an upsample. Carry the measured sensor rate as its own column.
 
 A fused channel runs at the speed of its slowest input. That logger's motion channel fuses
@@ -71,7 +71,7 @@ The bias is largest where the measurement is smallest, so no single correction f
 Do not settle it by argument. Whether the raw channel is tilt-contaminated is testable with the
 gyroscope that did the fusing: reconstruct the tilt-induced acceleration from the measured angular
 rate and see whether removing it moves the raw channel toward the fused one. On one chest recording
-it was 6 per cent of the raw channel's band-limited content and removing it moved nothing; on the
+it was 6% of the raw channel's band-limited content and removing it moved nothing; on the
 head of the same body it was a third. Which channel is right also depends on the measure, since the
 raw one carries gravity, so a lean inflates band-limited *speed* about fourfold and *jerk* only
 about 1.5×, tilt being low-frequency and jerk high-frequency. `mm.read_phone` returns the
@@ -79,7 +79,7 @@ accelerometer by default; `channel="fused"` asks for the other.
 
 An accelerometer bundled with another sensor is specified for that sensor's purpose. The Delsys EMG
 units in a 2017 standstill recording carry a three-axis accelerometer quantised to a step of
-0.0395 m/s², identical on all twelve axes, so each axis holds between eight and forty-nine distinct
+0.0395 m/s², identical on all 12 axes, so each axis holds between 8 and 49 distinct
 values across 720000 samples while the muscle channel beside it holds about fifty thousand. The
 band-limited head acceleration being measured has a median of 0.033 m/s², so one quantisation step
 is larger than the entire signal and attributing a sensor to a person from those accelerometers is
@@ -96,17 +96,17 @@ first, so everything above the new Nyquist folds into the band below it, and it 
 exactly that: the folded sensor noise landed in the cardiac band, the band the comparison was
 about, before an anti-aliased FIR decimation replaced the interpolation. Interpolation is for
 filling a short gap on a clock that is kept. A rate change needs the low-pass, which is what
-`mm.to_rate` does, and it also refuses to upsample. (2026-08-13.)
+`mm.to_rate` does, and it also refuses to upsample.
 
-Two filter conventions differ by about 15 per cent, a 10 Hz low-pass keeping the slow postural
+Two filter conventions differ by about 15%, a 10 Hz low-pass keeping the slow postural
 drift where the 0.2–5 Hz band-pass does not. Both are legitimate and quoting a number without
 saying which is not. An accelerometer can only use the band-pass, and a 10 Hz low-pass cannot be
 computed at 20 Hz at all, the cutoff being Nyquist there.
 
 Do not optimise a band edge on one statistic and then report another. Sweeping the lower edge on
-medians gives an optimum at 0.2 Hz, where the between-dataset spread is 2.1 per cent and the mean's
+medians gives an optimum at 0.2 Hz, where the between-dataset spread is 2.1% and the mean's
 is 4.6, while at 0.3 Hz it is the reverse. A lower edge also needs a longer recording, the filter
-transient being 27 seconds at each end at 0.3 Hz and 40 at 0.2, so below about two minutes at
+transient being 27 seconds at each end at 0.3 Hz and 40 at 0.2, so below about 2 minutes at
 0.2 Hz there is no clean interior at all. Check the edge against integration drift, which is what
 it is for: the mean-to-median speed ratio climbs when drift leaks through, and it sits at 2.00 at
 0.3 Hz and 2.07 at 0.2, flat enough to be safe.
@@ -120,11 +120,11 @@ fourteenfold. `QomResult.binned` marks it `partial`, marks the filter-contaminat
 A missing sample is not a smaller sample. It is a value the pipeline invents, by interpolation or
 by averaging, and the invented value biases the result in a predictable direction.
 
-![Path length and median quantity of motion on a synthetic recording with nine short runs of frames written as zero triplets: the path length rises tenfold while the median rises fourteen per cent](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/zero-triplets.png)
+![Path length and median quantity of motion on a synthetic recording with nine short runs of frames written as zero triplets: the path length rises tenfold while the median rises 14%](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/zero-triplets.png)
 
-The picture is the argument for reporting a median and for reading gaps as `NaN`. One tenth of
-one per cent of frames written as `(0, 0, 0)`, in nine bursts of four, multiplies the path length
-by ten, from 3.41 m to 34.00 m, while the median quantity of motion moves 14 per cent, from 2.29
+The picture is the argument for reporting a median and for reading gaps as `NaN`. Writing
+0.1% of frames as `(0, 0, 0)`, in nine bursts of four, multiplies the path length
+by ten, from 3.41 m to 34.00 m, while the median quantity of motion moves 14%, from 2.29
 to 2.60 mm/s. Each gap is a pair of teleports out to the origin and back, and a path length sums
 them all at full weight. The median is not immune, only far less sensitive; nothing
 here makes a contaminated recording safe to use.
@@ -138,7 +138,7 @@ readers convert them to `NaN`:
 - exact-zero accelerometer rows at the start of a phone recording
 
 Read markers by name, never by position, since marker order need not match a dataset's own
-documentation: in one collection six files broke the documented 22-marker order and a positional
+documentation: in one collection 6 files broke the documented 22-marker order and a positional
 quick-start mis-assigned markers in all six. `mm.read` returns names. Check for duplicated
 names too, since one file labelled two different participants, standing 1.2 m apart, with the same
 name, and every name-keyed reader silently kept one and dropped the other, including
@@ -152,44 +152,44 @@ on one segment move together: with `n` markers of which `k` are dead the average
 `(n - k) / n` of the true amplitude, so one dead marker of three is exactly two thirds. Partial
 gaps push the other way, each gap frame dragging the average half a metre toward the origin and
 back, which *inflates* the measure. Both faces were live in one 86-session collection for years: 22
-files had head-marker gaps and four had a marker never tracked at all, reading 33.3 per cent low
+files had head-marker gaps and four had a marker never tracked at all, reading 33.3% low
 for as long as the collection existed. Correcting it moved 19 files by more than half a per cent,
-the largest by 79 per cent, and maximum quantity of motion fell from 38.9 to 15.2 mm/s. Nobody
-noticed because the median moved by one per cent. `mm.validate.marker_average(markers)` checks a
+the largest by 79%, and maximum quantity of motion fell from 38.9 to 15.2 mm/s. Nobody
+noticed because the median moved by 1%. `mm.validate.marker_average(markers)` checks a
 set before it is combined.
 
 The same bias one level up cost as much. `group_qom` averages the per-marker speed over every
 marker that produced a series, and that set is fixed for the whole recording, so occlusion does not
 remove a marker from the divisor: `band_limited_qom` interpolates the gaps first, an occluded
 stretch becomes a straight line contributing almost no speed, and the group's motion tracks how
-much the cameras saw. On twelve synthetic markers sharing a trajectory with half of them blanked
-for the middle third, the figure falls 16.4 per cent and the group speed series correlates +0.703
+much the cameras saw. On 12 synthetic markers sharing a trajectory with half of them blanked
+for the middle third, the figure falls 16.4% and the group speed series correlates +0.703
 with the per-frame count of visible markers, against −0.005 unoccluded; a real dance recording with
 a median of 14 of 32 markers visible showed the same signature at +0.44 to +0.62. The asymmetry is
 what catches people: a marker absent *entirely* is dropped from the divisor, one absent *part of
 the time* is not, and that is the common case.
 
 `group_qom` defaults to `normalize="visible"`, which excludes each marker at the frames where it
-was absent and lands within 0.8 per cent of the unoccluded value. `normalize="worn"` performs the
-unmasked computation, for reproducing a figure that used it, so say which was used. Two things
+was absent and lands within 0.8% of the unoccluded value. `normalize="worn"` divides by every
+worn marker, which reproduces figures computed that way, so say which was used. Two things
 the masking has to get right: the mask has to move with decimation, since the default band
 decimates anything at 200 Hz or above and a mask left at the input rate masks the wrong frames,
 which is worse than not masking; and a guard band around each gap for filter ringing is not
-needed, 10, 25 or 50 samples changing the result by under one per cent.
+needed, 10, 25 or 50 samples changing the result by under 1%.
 
 An event that has not happened yet is also absent, and dropping it biases in one direction. A
 settling-time loop must do something when the signal never reaches its baseline, and leaving the
 value as NaN and taking a median of the rest is biased, because the recordings that never settle
 are the slowest. Measured, 49 of 315 daily recordings never reached the criterion inside their
 480 s window; the median of the 266 that did is 190 s, and carrying the other 49 as right-censored
-gives a Kaplan-Meier median of 209 s, 9.7 per cent higher. A case that had not settled by the end
+gives a Kaplan-Meier median of 209 s, 9.7% higher. A case that had not settled by the end
 of its window still shows that the settling time exceeds the window. Where two datasets have
 different observation lengths the censoring differs too, so a ratio of two medians across them is
 not comparable and a model carrying the censoring is.
 
 A format can lose the end of a recording without saying so. C3D stops at 65 535 frames, the count
 being a 16-bit field, so a conversion through C3D truncates at 327.7 s of a 360 s recording, and
-seven sessions were nearly deposited that way, complete-looking and missing their last thirty-two
+7 sessions were nearly deposited that way, complete-looking and missing their last 32
 seconds. Prefer a direct export, and treat a frame count of exactly 65 535 or 65 536 as a bug,
 which is what `mm.validate.frame_count` does.
 
@@ -206,7 +206,7 @@ mean's answer.
 A median is insensitive to defects in the data too, so a corpus that only ever reports medians
 will not discover them. Optical sessions often track a tripod or microphone stand as a reference,
 and it lands in the same table as the people: in one edition 16 of 132 "recordings" were the
-tripod, dragging the mean quantity of motion down 12 per cent while barely moving the median. Such
+tripod, dragging the mean quantity of motion down 12% while barely moving the median. Such
 a marker also measures the noise floor, which two independent sites here agree is about 0.12 mm/s,
 roughly 42x below the human signal, so anything below ~0.25 mm/s in an optical standstill recording
 is instrumentation and not a person.
@@ -214,33 +214,33 @@ is instrumentation and not a person.
 Excluding them by name is not enough, because the name list is never finished. A harmonised layer
 excluded `static`, `floor`, `board` and `Corner*`, and the same corpus also uses `St01`-`St04`,
 `St1`-`St3`, `ST1`, `ST2` and `Tripod`; eighty-four tripod recordings sat in it as participants for
-months, 37 per cent of one edition, whose median moved from 4.05 to 4.87 mm/s when they were
+months, 37% of one edition, whose median moved from 4.05 to 4.87 mm/s when they were
 removed while its mean moved from 3.12 to 4.90. Pair the name rule with a physical one, since no
 human reads below about 1 mm/s in a standstill recording, the 84 markers spanned 0.024 to 0.306 and
 the 649 people spanned 2.33 to 17.71, and that order of magnitude of empty space is what makes the
 name rule trustworthy. Notice also what found them: every median in that project had ignored the
 tripods successfully for months, and the first log-scale statistic anyone ran reported a ratio of
-4.45 between two editions whose medians agreed to 20 per cent.
+4.45 between two editions whose medians agreed to 20%.
 
 A claimed maximum that equals a measured median is a median. "The band change moves quantity of
-motion by at most 2.3 per cent" justified marking eighteen reports stale without re-running
-them; across 466 person-recordings it is a median of 1.3 per cent, a ninetieth percentile of 3.2
-and a maximum of 9.1, so 19 per cent of recordings exceed the "bound" and the largest exceeds it
-fourfold. A rebuild had shortly before reported a median of 2.31 per cent for one collection, which is the
+motion by at most 2.3%" justified marking 18 reports stale without re-running
+them; across 466 person-recordings it is a median of 1.3%, a ninetieth percentile of 3.2
+and a maximum of 9.1, so 19% of recordings exceed the "bound" and the largest exceeds it
+fourfold. A rebuild had shortly before reported a median of 2.31% for one collection, which is the
 "bound" to three significant figures, and such a coincidence usually means a median measured on one
 collection and written down as though it held for all. State which statistic a figure is, and on
 what population.
 
 A sample taken off the front of a sorted list is a sample of the beginning. A settling-time
 measurement capped each collection at 60 recordings with `paths[:60]` on a sorted list, which for a
-year of daily recordings is days 001 to 060, the opening two months, on the handset that was
+year of daily recordings is days 001 to 060, the opening 2 months, on the handset that was
 replaced on day 35, and the figure was quoted as the year's settling time and used to justify a
 trim. Re-measured on an evenly spread sample it moved from 38 s to 35, which is the point: a bias
 this quiet would have been invisible had it been larger. Take every k-th, and print the cap.
 
 A share of spectral power does not carry its denominator, so a quoted share without both bands
-named is not a number yet. Four figures for the share of standstill motion (38, 43, 45 and 58 per
-cent) circulated in one project's writing and were cited against one another as though they
+named is not a number yet. Four figures for the share of standstill motion (38, 43, 45 and 58%
+) circulated in one project's writing and were cited against one another as though they
 measured the same thing. Traced to their origins, each was a hand-rolled fraction of band power
 with a different, sometimes unstated, denominator: the 58 reproduces only under its own
 0.10–3.0 Hz denominator, the 38 and 43 reproduce under no stated definition at all, and the 45
@@ -250,11 +250,11 @@ to the fourth relative to each other, so a share of one is not even approximatel
 other from the same sensor on the same body. Quote a share with the quantity, the sensor and
 placement, and both bands, or not at all. `mm.band_share` makes the two bands mandatory and
 keyword-only, and raises when the numerator reaches outside the denominator, which is the case
-where the "share" can exceed 1. (2026-08-13.)
+where the "share" can exceed 1.
 
 A null without a bound is not a finding, since not detecting an effect says nothing about its size
 unless the detectable size is stated. The smallest detectable effect is a property of
-the design: at 80 per cent power and alpha 0.05 a correlation study needs about n = 85 to detect
+the design: at 80% power and alpha 0.05 a correlation study needs about n = 85 to detect
 r = 0.30, and at n = 16 nothing below about r = 0.65 is reachable. A Bayes factor then says which
 hypothesis the data favours. Across seven nulls in one corpus six were genuinely supported once
 computed this way and one was not, split entirely by sample size and not by topic: n = 696
@@ -297,7 +297,7 @@ that rising skirt moves the maximum up. Over a 0.12–0.40 Hz band on twenty syn
 unfiltered maximum sits at 1.11 times the lower edge, a fourth-order zero-phase band-pass moves it
 to 1.25 and a second-order one to 1.39. So band-passing first does not rescue the estimate, since the
 answer is the band edge either way, but it does move it a fifth further from the edge, which makes
-it harder to recognise. (2026-08-14.)
+it harder to recognise.
 
 An estimate does not have to sit ON a search boundary to BE the boundary, and the version that does
 not is the common one. The largest peak between two frequencies always gives an answer, including when there is nothing
@@ -334,9 +334,9 @@ with nothing in a 0.7–2.2 Hz band, `cardiac_peak` returns 1.05 times the lower
 `mm.dominant_frequency` 1.07, `mm.instantaneous_rate` 1.00 and `mm.respiration_rate` 1.41; only
 `cardiac_peak` ever lands exactly on the edge, on 10 of 40 series, and the other three on none of
 40. They still return those values, because published figures came out of them, and they warn and
-name the multiple (from 1.12.0). `mm.spectral_peak` returns NaN on all of them and is the one to
+name the multiple. `mm.spectral_peak` returns NaN on all of them and is the one to
 prefer when writing something new. `respiration_rate` is worst because it band-passes to the band
-it then searches, which is the shape described in the paragraph above. (2026-08-14.)
+it then searches, which is the shape described in the paragraph above.
 
 The same edge bites at the level of microhertz. A band is drawn in round numbers and a Welch grid
 comes from whatever rate the reader measured, so at 256.0000027 Hz and 30 s the bin that would be
@@ -347,10 +347,10 @@ single performer whose heart sat at the ceiling, and nothing in the output said 
 light only because a sibling analysis at the stated 256 Hz gave 64 bouts where this gave 54.
 `peak_from_spectrum` allows one part in a million on each edge (`mm.spectral.EDGE_RTOL`), far
 below any bin spacing in use. When one analysis re-measures another's quantity, reproduce the other's count on the same grid
-before believing any difference between the two. (2026-10-31.)
+before believing any difference between the two.
 
 Never cross-correlate two drifting signals directly. Over 200 pairs of *independent* random walks
-the best-lag correlation had a median of 0.47, exceeded 0.5 forty per cent of the time and reached
+the best-lag correlation had a median of 0.47, exceeded 0.5 in 40% of pairs and reached
 0.98; `mm.xcorr_lag` differences its inputs by default and the same pairs then never exceed 0.16. A
 sharp peak is not evidence either, and two peak-sharpness measures were tried and both get it
 backwards, since a drifting series correlates highly with itself at every nearby lag so its true
@@ -427,7 +427,7 @@ sentence.
 
 A report and the file it was generated from can disagree, a report being a snapshot where the stats
 file beside it is regenerated. One report here said N = 637 where its own stats file said 639,
-because the report was three weeks older, and the report was the version quoted into a book
+because the report was 3 weeks older, and the report was the version quoted into a book
 chapter. Neither file is wrong on its face, and only the pair is. Say in the report which file is
 authoritative, and better, have the report generated by the script that writes the numbers.
 
@@ -451,13 +451,12 @@ one that cannot express it. There are two ways to turn a power spectrum into the
 integrate it, with the trapezoid rule that half-weights the two edge bins, or add up the bins the
 band mask selects. And there are two ways to read the band edges: closed, so that a bin exactly at
 the upper edge is inside, or half-open, so that it is not. Four combinations, four different
-numbers, all of them defensible. This toolbox shipped two of the four, a share function using
-trapezoid over closed bands and an older band-fraction function summing bins over half-open ones,
-and neither docstring mentioned the other, so nothing anywhere said the two were not comparable.
-It surfaced when three analysis scripts were moved onto the share function and all three
-came back with different numbers: a published share went from 58 to 59 per cent, another from 16.6
-to 15.1, a ratio from 3.1 to 3.2, and 18 of the 24 numbers in one table moved. The migration was
-abandoned, and the share function took parameters for both choices.
+numbers, all of them defensible. This toolbox computes two of the four by default:
+`mm.band_share` integrates with the trapezoid rule over closed bands, and
+`mm.spectral_band_fractions` sums bins over half-open ones. On the same spectra the two put a
+chest-phone cardiac share at 58 and 59%, a vest respiration figure at 16.6 and 15.1 and a ratio
+at 3.1 and 3.2, and they disagree on 18 of the 24 numbers in one decomposition table.
+`mm.band_share` takes `integrate=` and `interval=`, so one function can compute either.
 
 The differences are larger than "a quadrature detail" suggests, and they hide well. On chest-worn accelerometer recordings of people standing still, holding the band
 mask fixed so that only the quadrature rule changed, a respiratory share moved by up to 0.034
@@ -473,7 +472,7 @@ low-frequency end of any body-worn sensor's spectrum, exactly where the respirat
 Quote a share with its quantity, its sensor and placement, both bands, and the arithmetic:
 `mm.band_share` takes `integrate=` and `interval=`, so a call site can say which of the four it
 means, and `integrate="sum", interval="half_open"` reproduces the bin-summed convention on the same
-spectrum to floating point. (2026-08-13.)
+spectrum to floating point.
 
 Fixing data at source breaks everything that compensated for it. A known wrinkle gets worked around
 downstream, and the workarounds are invisible until the data are fixed: one edition's Y-up frame had
@@ -496,10 +495,10 @@ Four checks in one project passed for weeks while measuring nothing useful:
 
 - A book-evidence audit reported zero unmatched claims out of 189. Every claim is stated at one to
   three significant figures and the evidence base is megabytes of tables, so everything matched by
-  chance; invented numbers of the same shape matched 100 per cent of the time.
+  chance; invented numbers of the same shape matched 100% of the time.
 - A record's self-check had a step headed "do the derived tables follow from the raw data?" that
   checked row counts and segment overlaps. It answered a different question under the right
-  heading, and two records sat on a superseded filter band for four days with it passing.
+  heading, and two records sat on a superseded filter band for 4 days with it passing.
 - A reproduction check imported a generator and then band-passed with the band written out as
   literals, so it held its own copy of the constant. Change the band in the generator and the check
   recomputed the old numbers, matched the stored table, and reported success. It caught a corrupted
@@ -559,7 +558,7 @@ inside a headline comparison with one side trimmed and the other not. Neither is
 either file alone, and both are one line to detect, by counting how many rows actually joined.
 
 A summary that counts more than the artefact holds is describing itself. A sweep printed a
-fifty-report summary while its output table held forty-seven, because the branch handling reports
+50-report summary while its output table held 47, because the branch handling reports
 with nothing to run returned early and skipped the write. The same job had earlier lost every
 result it produced when it was interrupted, in a script whose docstring said it was safe to
 interrupt: true of the work and false of the results, which were written once at the end. For
@@ -592,7 +591,7 @@ not at all, and what survives at the edges is people walking into position and s
 recordings in one corpus, 680 move at more than twice their settled level at an edge, and one ends
 at 1608 mm/s against a settled 3.06, which is walking, where a whole-recording median hides it
 completely. `mm.validate.edge_motion` finds them and `mm.validate.settling_time` says how much to
-trim. A fixed trim is a guess: one collection trims twelve seconds for a synchronisation clap where
+trim. A fixed trim is a guess: one collection trims 12 s for a synchronisation clap where
 the measurement says twenty-five at the median and thirty-five at the ninetieth percentile. And a
 ratio test needs an absolute floor, since on a near-motionless reference marker twice the settled
 level is still nothing, and two flags in one corpus are 2x on 0.1 mm/s.
@@ -600,17 +599,17 @@ level is still nothing, and two flags in one corpus are 2x on 0.1 mm/s.
 A record's title says which paper it was filed under, not what is in it. One published dataset
 is titled after a methods paper comparing two motion-capture systems, and its description calls it
 technical comparison data, where what it holds is the primary data of a dance experiment: three
-takes of nine to ten people, one head marker each, at 200 Hz, plus twenty inertial units recording
-continuously for two hours. The methods paper says as much in passing, that the experimental
+takes of 9 to 10 people, one head marker each, at 200 Hz, plus 20 inertial units recording
+continuously for 2 hours. The methods paper says as much in passing, that the experimental
 results "will be published elsewhere", and elsewhere is two other papers the record does not cite.
 Even the people who deposited it remembered it as a bench test of sensors, because that is what its
 heading says.
 
 The motion settles it in minutes, and the tests generalise to any record whose framing is in doubt.
 Sustained speed against the device's own noise floor separates a body from an object: these
-markers hold 175 to 470 mm/s for ten minutes where a static marker at that rate reads 2.5 on the
+markers hold 175 to 470 mm/s for 10 minutes where a static marker at that rate reads 2.5 on the
 same unfiltered measure. Pairwise separation separates several bodies from one rigid object being
-moved: these sit 0.7 to 3.8 m apart with the spacing varying by 10 to 31 per cent, where a rig
+moved: these sit 0.7 to 3.8 m apart with the spacing varying by 10 to 31%, where a rig
 holds its spacing. And a shared spectral peak separates people responding to a common stimulus from
 anything else: 26 of 29 marker-takes peak at 123 to 126 BPM in vertical motion, which is a dance
 track, and ten separated points cannot share a tempo by accident. Do this before quoting a record's

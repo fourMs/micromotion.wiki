@@ -17,7 +17,7 @@ for name in rec.markers:
     print(name, round(mm.qom(xyz, rec.fs, kind="position").mean_mm_s, 3))
 ```
 
-Drop series that are more than about 20 per cent missing, and do not fill them.
+Drop series that are more than about 20% missing, and do not fill them.
 
 ## A table comparable across datasets
 
@@ -33,7 +33,7 @@ row = {
 ```
 
 Carry the native and legacy columns even when they are not used. Someone will ask, and
-recomputing a corpus takes ten minutes.
+recomputing a corpus takes 10 minutes.
 
 Record the task instruction and the body placement in the same table. They matter
 more than any filter choice.
@@ -52,7 +52,7 @@ The `noresp` band drops the 0.15–0.45 Hz stretch that, on a chest-worn sensor,
 ribcage rotating the sensor in gravity and not the body travelling. The choice between it and the
 default band depends on the purpose, so state which one a figure used. The compensated variant
 goes further, raising the lower edge to 0.5 Hz and notching the recording's own cardiac peak. In
-one chest-worn dataset the heartbeat's share of 0.2–5 Hz acceleration power is 25 per cent at
+one chest-worn dataset the heartbeat's share of 0.2–5 Hz acceleration power is 25% at
 0.8–2.5 Hz. A share quoted without both its bands can produce four incompatible figures for the
 same signal, so `band_share` will not run without them.
 
@@ -197,8 +197,8 @@ validate.raise_on_error(findings)  # stop rather than build on an error
 ```
 
 Run the validation over a whole corpus before computing anything from it. On one collection of 172 files it
-found fourteen marker series whose gaps were encoded as coordinate triplets of zeros, one of them
-covering 41 per cent of the recording, in data that had been in use for years.
+found 14 marker series whose gaps were encoded as coordinate triplets of zeros, one of them
+covering 41% of the recording, in data that had been in use for years.
 
 ## Is the recording actually stationary throughout?
 

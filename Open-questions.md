@@ -32,7 +32,7 @@ updates at 15 Hz. A band the data cannot deliver is a defect that returns a plau
 Jerk moves far more than speed does, which is why it keeps the wider band and is null wherever
 the rate cannot reach it.
 
-Quantity of motion differs between the two ceilings by a median of 1.3 per cent, measured across
+Quantity of motion differs between the two ceilings by a median of 1.3%, measured across
 466 person-recordings, with a ninetieth percentile of 3.2 and a maximum of 9.1. It is largest on
 the optical championships, where 100 to 200 Hz markers genuinely resolve the octave between 5
 and 10 Hz. Rankings are unaffected, but quoted absolute levels change. Reporting that distribution
@@ -49,12 +49,12 @@ runs at 15. See the fusion section in the
 [sampling rates](https://fourms.github.io/micromotion/rates/) documentation.
 
 The lower edge of 0.2 Hz comes from a sweep. Across seven optical
-datasets and 665 recordings the between-dataset spread is 3.2 per cent at 0.15 Hz, 2.1 at 0.20,
+datasets and 665 recordings the between-dataset spread is 3.2% at 0.15 Hz, 2.1 at 0.20,
 2.7 at 0.25, 6.2 at 0.30 and 10.1 at 0.40, so 0.2 is where the datasets agree best and where the
 20 Hz origin dataset stops being an outlier in either direction. It was checked against the
 failure the edge exists to prevent: on accelerometer data the mean-to-median speed ratio, which
 climbs when integration drift leaks through, is 2.07 at 0.2 Hz against 2.00 at 0.3, which is
-flat, so integration is safe. Absolute values rise about 73 per cent because more low-frequency
+flat, so integration is safe. Absolute values rise about 73% because more low-frequency
 content is kept, and the filter transient grows from 27 s to 40 s at each end.
 
 One consequence to carry: for a chest-worn accelerometer the 0.2 Hz edge sits under the
@@ -62,17 +62,17 @@ respiratory peak, so it admits breathing into the measure. That edge was optimis
 head data. Whether breathing is signal or contamination depends on the question.
 
 The alternative convention is a 10 Hz low-pass with no lower edge, `mm.OPTICAL_LEGACY_BAND`,
-which differs from the band-pass by 15.5 per cent on identical optical data. It is the
+which differs from the band-pass by 15.5% on identical optical data. It is the
 convention behind most published figures, and it is kept for that reason. It degenerates at low
-sampling rates. On 20 Hz data its cutoff sits on Nyquist and it removes 0.0000 per cent of the
+sampling rates. On 20 Hz data its cutoff sits on Nyquist and it removes 0.0000% of the
 energy, so an origin study at 20 Hz is in effect compared unfiltered against filtered
-championship data. The band-pass also gives the tighter invariant, a 3.5 per cent seven-dataset
+championship data. The band-pass also gives the tighter invariant, a 3.5% 7-dataset
 spread against 5.9, and it is the only convention an accelerometer can confirm.
 
 ## If musicalgestures (MGT) is also in use
 
 The two packages carry the same functions, and `band_limited_qom` disagrees with `qom` by about
-5.5 per cent. Almost all of the gap is the second band-pass, not the differentiation rule. The
+5.5%. Almost all of the gap is the second band-pass, not the differentiation rule. The
 decomposition is in the
 [interop documentation](https://fourms.github.io/micromotion/interop/), and a test pins both the
 gap and its attribution so that neither drifts silently. State which package produced any number

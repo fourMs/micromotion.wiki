@@ -34,7 +34,7 @@ instructions and placements.
 ![The same body motion read as optical position at 100 Hz, as worn acceleration, and as position at 50 Hz: three bars at 2.29, 2.35 and 2.29 mm/s](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/one-measure.png)
 
 One synthetic body motion read as optical position, as worn acceleration, and at half the
-sampling rate gives medians within 2.6 per cent of each other. This is why micromotion is one
+sampling rate gives medians within 2.6% of each other. This is why micromotion is one
 package and not three.
 
 The three series come from one trajectory, so nothing differs except the pipeline. The figure is
@@ -60,11 +60,9 @@ most of the defaults exist because someone hit exactly that.
 Separate packages with separate release cycles, built to be used together and sharing several
 implementations, so the same measure computed in two of them agrees.
 
-micromotion owns circular statistics for the family. From ambiscape 0.40.0,
+micromotion owns circular statistics for the family.
 `ambiscape.circstats.circ_corr` is a re-export of `micromotion.circular.circ_corr`, not a second
-copy. A second copy of the same Jammalamadaka–SenGupta formula under the same name returned a
-different type, a float against a dict, so a caller who swapped the import got an object where a number
-belonged. ambiscape imports it lazily and declares it as its `circular` extra, so ambiscape still
+copy, so a caller who swaps the import gets the same type and the same number. ambiscape imports it lazily and declares it as its `circular` extra, so ambiscape still
 installs without micromotion. Only `entrain.directional_correlation` needs it.
 
 | Toolbox | What it is for | Docs |
@@ -77,12 +75,12 @@ installs without micromotion. Only `entrain.directional_correlation` needs it.
 ## Citing micromotion
 
 The package is archived on Zenodo. Cite the concept DOI, which always resolves to the newest
-version: [10.5281/zenodo.21948988](https://doi.org/10.5281/zenodo.21948988).
+version: [10.5281/zenodo.21953120](https://doi.org/10.5281/zenodo.21953120).
 
-Where the exact behaviour matters, name the version that was run as well. Version 1.12.1 is
-[10.5281/zenodo.21948989](https://doi.org/10.5281/zenodo.21948989). `CITATION.cff` in the
+Where the exact behaviour matters, name the version that was run as well. The version DOIs are
+listed on the [Zenodo record](https://doi.org/10.5281/zenodo.21953120). `CITATION.cff` in the
 repository carries the same information in machine-readable form.
 
 ## Reuse and boundaries
 
-The README lists the parts of this toolbox that work on their own, under "What you can reuse", and states what the toolbox does not do, with the packages that do it. To combine micromotion with a toolbox outside the fourMs family, convert at the boundary. A pandas DataFrame is the common currency, and Kinetics Toolkit's `TimeSeries` and MNE's `Raw` both convert to and from one.
+The README lists the parts of this toolbox that work on their own, under "Reusable parts", and states what the toolbox does not do, with the packages that do it. To combine micromotion with a toolbox outside the fourMs family, convert at the boundary. A pandas DataFrame is the common currency, and Kinetics Toolkit's `TimeSeries` and MNE's `Raw` both convert to and from one.
