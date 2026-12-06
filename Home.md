@@ -31,6 +31,16 @@ and a matching task instruction, since those two constrain comparability far mor
 filter choice does. The last section of [Traps](Traps) gives the measured spread across
 instructions and placements.
 
+A first run needs no data file, since the package bundles a synthetic recording:
+
+```python
+import micromotion as mm
+
+rec = mm.examples.standstill_record()          # a synthetic head marker, 6 minutes at 100 Hz
+result = mm.qom(rec.data, rec.fs, kind=rec.kind, unit=rec.unit)
+print(result.median_mm_s, result.mean_mm_s)    # mm/s
+```
+
 ![The same body motion read as optical position at 100 Hz, as worn acceleration, and as position at 50 Hz: three bars at 2.29, 2.35 and 2.29 mm/s](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/one-measure.png)
 
 One synthetic body motion read as optical position, as worn acceleration, and at half the

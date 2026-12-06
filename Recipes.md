@@ -56,6 +56,10 @@ one chest-worn dataset the heartbeat's share of 0.2–5 Hz acceleration power is
 0.8–2.5 Hz. A share quoted without both its bands can produce four incompatible figures for the
 same signal, so `band_share` will not run without them.
 
+![The power spectrum of the vertical acceleration of a synthetic standing body, on log axes, with a breathing band and a cardiac band shaded and the peak that spectral_peak finds in each marked](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/spectrum-peaks.png)
+
+The spectrum `mm.spectral_peak` reads, on `mm.examples.worn_acceleration`, with the peak it returns in a breathing and a cardiac band. Both rhythms are built into the synthetic signal; on a real chest-worn sensor the heart is often not a peak.
+
 ## Is a rate a rate, or the edge of the search band?
 
 ```python
@@ -141,6 +145,10 @@ directions people move in), whether the colours drift or flicker (slow wandering
 and whether anything runs vertically through all rows (an event the whole room answered). Sort the
 rows by `mm.qom` before drawing, stillest at the top. Rows with white gaps had a marker jump.
 
+![A mocapgram of eight synthetic standing heads, one row each, sorted from stillest to least still, with a vertical stripe where all eight fidget at the same moment and one row blanked before a marker jump](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/mocapgram.png)
+
+`mm.mocapgram` on eight synthetic heads from `mm.examples`, sorted by `mm.qom`. The stripe at 210 s is a fidget all eight share, and the bottom row lost its start to a label swap that `jump=80` removed.
+
 ## Aligning two devices with no shared clock
 
 ```python
@@ -156,6 +164,10 @@ specific enough to match. A flat rate cannot be aligned.
 
 If both recordings contain a sync clap, `mm.find_transient(x, fs, search_s=20)` is exact and
 needs no assumptions.
+
+![Heart-rate tracks of two synthetic devices, first each on its own clock and then with the second moved onto the first one's clock by apply_lag, where the two tracks coincide](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/align-heart-rate.png)
+
+`instantaneous_rate`, `search_lag` and `apply_lag` on two synthetic devices that sample one wandering pulse, the second switched on 40 s after the first.
 
 ## Balance board to millimetres
 
@@ -180,6 +192,10 @@ dy.surrogate_test(speed, dy.trev, n=99)
 The surrogate test asks whether the series differs from a linear Gaussian process with the
 same spectrum and distribution. Use at least 99 surrogates for anything reportable, since 25 gives
 a p value that cannot go below 0.038.
+
+![Fluctuation against window length on log axes for white noise, pink noise, Brownian motion and the speed of a synthetic head, each with its fitted exponent alpha](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/dfa-scaling.png)
+
+`dy.dfa` on three seeded reference noises and on the speed of `mm.examples.standstill`. The noises are straight lines; the synthetic speed bends, so its single exponent describes none of its scales well. Plot `F` against `scales` before quoting `alpha`.
 
 ## Checking a dataset before use
 
@@ -211,6 +227,10 @@ clean = speed[int(head * rec.fs) : len(speed) - int(tail * rec.fs)]
 
 Do this even for a recording believed to be trimmed, since `settling_time` measures the
 recording against its own settled interior, not against one number for the protocol.
+
+![Band-limited speed of a synthetic head on a log scale over six minutes, with a burst of motion at each end and the stretches settling_time says to trim shaded](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/settling-trim.png)
+
+`settling_time` on a synthetic head with motion added at both ends; the shaded stretches are the returned `(head, tail)`.
 
 ## Did a group respond to a shared moment?
 
