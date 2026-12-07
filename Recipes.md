@@ -159,6 +159,10 @@ if r["confident"]:
     t2_aligned = mm.apply_lag(t2, -r["lag_s"])
 ```
 
+The lag is positive when a shared event comes later on the second series' clock than on the
+first one's. A device switched on 40 s after another sees each shared event 40 s earlier on its
+own clock, so the lag is -40 s, and `apply_lag(t2, -r["lag_s"])` puts it on the first one's clock.
+
 The alignment works because both devices see the same heart, and a heart rate wanders in a way
 specific enough to match. A flat rate cannot be aligned.
 
