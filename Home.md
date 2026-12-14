@@ -1,3 +1,5 @@
+![Synthetic examples of micromotion output: a mocapgram of twelve markers, band-limited speed, a sway path with its 95% ellipse, stabilogram diffusion, respiration phases and axial circular statistics of sway axes](https://raw.githubusercontent.com/fourMs/micromotion/main/docs/img/micromotion_readme.png)
+
 The micromotion wiki holds practical notes that change independently of a release, and notes too
 specific or too opinionated for the reference documentation.
 
