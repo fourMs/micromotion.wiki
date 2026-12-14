@@ -58,6 +58,15 @@ A fused channel runs at the speed of its slowest input. That logger's motion cha
 accelerometer, gyroscope and magnetometer; the accelerometer runs at 50 Hz, the gyroscope at 15,
 and the fused channel at 15, while the raw channel underneath it is three times faster.
 
+A chest accelerometer carries the heart. Each beat shakes the chest, so the accelerometer's past
+tells when the last beat came, and in a directed analysis (`micromotion.directed`) it predicts the
+heart rate in every simulated run, whether or not the body moves. It also carries the breath: on
+the Stillness 2025 harness, chest motion and the breathing belt predict each other in every one of
+16 participants, and motion's lead on the heart grows when the belt is left out. Low-pass the
+signed axes below the slowest heart rate before taking a magnitude (rectified first, the pulses
+leave a level that follows the heart rate), and enter the breath as its own signal; even then, on
+a chest, motion and breath cannot be fully separated.
+
 Its noise floor is then a device fingerprint that reads as a calibration difference, which is the
 version of this that cost most. Below about 15 Hz the fusion has little signal left in a 0.2–5 Hz
 band, so at standstill amplitudes it mostly reports its own floor, and that floor differs between
